@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f7d4f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi Día">
+<title>Mi Día Saludable</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+  :root{
+    --verde:#2f7d4f; --verde-claro:#e3f1e7; --verde-medio:#8fd19e;
+    --crema:#f4f1e8; --tarjeta:#ffffff; --texto:#1f2a24; --gris:#6b756f;
+    --naranja:#e8893a; --borde:#e2ded2; --radio:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--crema);color:var(--texto);
+       min-height:100vh;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+  header{background:var(--verde);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 20px 22px;border-radius:0 0 24px 24px}
+  header .fecha{font-size:14px;opacity:.85}
+  header h1{font-size:24px;margin-top:4px}
+  header .chip{display:inline-block;margin-top:10px;background:rgba(255,255,255,.18);padding:5px 12px;border-radius:20px;font-size:13px}
+  main{padding:16px;max-width:560px;margin:0 auto}
+  h2{font-size:17px;margin:22px 4px 10px}
+  .tarjeta{background:var(--tarjeta);border-radius:var(--radio);padding:16px;margin-bottom:12px;border:1px solid var(--borde)}
+  .tip{background:var(--verde-claro);border:none;font-size:14px;line-height:1.45}
+
+  /* Metas del día */
+  .metas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .meta{background:var(--tarjeta);border:1px solid var(--borde);border-radius:var(--radio);padding:14px;text-align:center}
+  .meta .icono{font-size:26px}
+  .meta .nombre{font-size:13px;color:var(--gris);margin-top:2px}
+  .meta .valor{font-size:20px;font-weight:700;margin:6px 0}
+  .meta.ok{background:var(--verde-claro);border-color:var(--verde-medio)}
+  .contador{display:flex;justify-content:center;gap:10px}
+  .contador button{width:38px;height:38px;border-radius:50%;border:none;background:var(--crema);font-size:20px;font-weight:700;color:var(--verde);cursor:pointer}
+  .contador button:active{transform:scale(.92)}
+
+  /* Comidas */
+  .comida{display:flex;gap:12px;align-items:flex-start}
+  .check{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--verde);background:#fff;cursor:pointer;
+         display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;margin-top:2px}
+  .check.hecho{background:var(--verde)}
+  .comida .momento{font-size:12px;font-weight:700;color:var(--verde);text-transform:uppercase;letter-spacing:.04em}
+  .comida .que{font-size:15px;font-weight:600;margin:3px 0}
+  .comida .porcion{font-size:13px;color:var(--gris);line-height:1.4}
+  .comida.hecha .que{text-decoration:line-through;opacity:.55}
+  .link{background:none;border:none;color:var(--verde);font-weight:600;font-size:13px;padding:6px 0 0;cursor:pointer}
+
+  /* Recetas */
+  .filtros{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+  .filtros button{flex:none;border:1px solid var(--borde);background:#fff;padding:8px 14px;border-radius:20px;font-size:14px;cursor:pointer;color:var(--texto)}
+  .filtros button.activo{background:var(--verde);color:#fff;border-color:var(--verde)}
+  .receta{cursor:pointer}
+  .receta .titulo{font-weight:600;font-size:16px}
+  .receta .datos{font-size:13px;color:var(--gris);margin-top:4px}
+  .etiqueta{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:10px;background:var(--verde-claro);color:var(--verde);margin-right:4px}
+  .etiqueta.frio{background:#e3eef8;color:#2b6a9c}
+
+  /* Progreso */
+  .racha{text-align:center;padding:24px}
+  .racha .num{font-size:52px;font-weight:800;color:var(--naranja)}
+  .semana{display:flex;justify-content:space-between;margin-top:6px}
+  .dia{text-align:center;font-size:12px;color:var(--gris)}
+  .dia .punto{width:34px;height:34px;border-radius:50%;margin:6px auto 0;background:var(--crema);border:2px solid var(--borde);
+              display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--texto)}
+  .dia .punto.completo{background:var(--verde);border-color:var(--verde);color:#fff}
+  .dia .punto.parcial{background:var(--verde-claro);border-color:var(--verde-medio)}
+  .dia.hoy{color:var(--verde);font-weight:700}
+
+  /* Perfil */
+  label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+  input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--borde);font-size:16px;background:#fff}
+  .opciones{display:flex;gap:8px;flex-wrap:wrap}
+  .opciones button{border:1px solid var(--borde);background:#fff;padding:10px 14px;border-radius:12px;font-size:15px;cursor:pointer;color:var(--texto)}
+  .opciones button.activo{background:var(--verde);color:#fff;border-color:var(--verde)}
+  .boton{width:100%;padding:15px;border:none;border-radius:14px;background:var(--verde);color:#fff;font-size:16px;font-weight:700;margin-top:18px;cursor:pointer}
+  .boton.secundario{background:#fff;color:var(--verde);border:1px solid var(--verde)}
+  .nota{font-size:13px;color:var(--gris);line-height:1.45;margin-top:10px}
+
+  /* Barra inferior */
+  nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--borde);display:flex;
+      padding-bottom:env(safe-area-inset-bottom);z-index:10}
+  nav button{flex:1;border:none;background:none;padding:10px 0 12px;font-size:12px;color:var(--gris);cursor:pointer}
+  nav button .i{display:block;font-size:22px;margin-bottom:2px}
+  nav button.activo{color:var(--verde);font-weight:700}
+
+  /* Ventana de receta */
+  .fondo{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;z-index:20}
+  .fondo.abierto{display:flex}
+  .hoja{background:#fff;width:100%;max-height:88vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:22px 20px calc(26px + env(safe-area-inset-bottom))}
+  .hoja h3{font-size:21px;margin-bottom:6px}
+  .hoja h4{font-size:15px;margin:18px 0 6px;color:var(--verde)}
+  .hoja p,.hoja li{font-size:15px;line-height:1.5}
+  .hoja ol{padding-left:20px}
+  .cerrar{float:right;border:none;background:var(--crema);width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer}
+
+  .oculto{display:none!important}
+  #instalar{position:fixed;left:16px;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:15;
+            background:var(--texto);color:#fff;border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center;font-size:14px}
+  #instalar button{border:none;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer}
+  #instalar .si{background:var(--verde-medio);color:var(--texto)}
+  #instalar .no{background:transparent;color:#fff;opacity:.7}
+</style>
+</head>
+<body>
+
+<!-- ===== BIENVENIDA (solo la primera vez) ===== -->
+<section id="bienvenida" class="oculto">
+  <header><div class="fecha">Bienvenido</div><h1>Mi Día Saludable 🍏</h1>
+    <div class="chip">Qué comer hoy, sin vueltas</div></header>
+  <main>
+    <div class="tarjeta">
+      <label for="nombreIni">¿Cómo te llamás?</label>
+      <input type="text" id="nombreIni" placeholder="Tu nombre">
+      <label>¿Hacés deporte o actividad física?</label>
+      <div class="opciones" id="deporteIni">
+        <button data-v="si">Sí</button><button data-v="no">No</button>
+      </div>
+      <div id="diasIniBox" class="oculto">
+        <label>¿Qué días entrenás?</label>
+        <div class="opciones" id="diasIni"></div>
+      </div>
+      <button class="boton" id="empezar">Empezar</button>
+      <p class="nota">Tus datos quedan guardados solo en este celular.</p>
+    </div>
+  </main>
+</section>
+
+<!-- ===== APP ===== -->
+<section id="app" class="oculto">
+  <header>
+    <div class="fecha" id="fecha"></div>
+    <h1 id="saludo">Hola</h1>
+    <div class="chip" id="tipoDia"></div>
+  </header>
+
+  <main>
+    <!-- HOY -->
+    <div id="vista-hoy">
+      <div class="tarjeta tip" id="tip"></div>
+      <h2>Metas de hoy</h2>
+      <div class="metas" id="metas"></div>
+      <h2>Qué comer hoy</h2>
+      <div id="comidas"></div>
+    </div>
+
+    <!-- RECETAS -->
+    <div id="vista-recetas" class="oculto">
+      <h2>Recetas</h2>
+      <div class="filtros" id="filtros"></div>
+      <div id="listaRecetas"></div>
+    </div>
+
+    <!-- PROGRESO -->
+    <div id="vista-progreso" class="oculto">
+      <div class="tarjeta racha">
+        <div class="num" id="rachaNum">0</div>
+        <div id="rachaTxt">días seguidos cumpliendo tus metas</div>
+      </div>
+      <h2>Últimos 7 días</h2>
+      <div class="tarjeta"><div class="semana" id="semana"></div>
+        <p class="nota">Verde: cumpliste las 4 metas. Verde claro: cumpliste alguna. El número es cuántas.</p></div>
+    </div>
+
+    <!-- PERFIL -->
+    <div id="vista-perfil" class="oculto">
+      <h2>Mi perfil</h2>
+      <div class="tarjeta">
+        <label for="nombre">Nombre</label>
+        <input type="text" id="nombre">
+        <label>¿Hacés deporte?</label>
+        <div class="opciones" id="deporte"><button data-v="si">Sí</button><button data-v="no">No</button></div>
+        <div id="diasBox">
+          <label>Días de entreno</label>
+          <div class="opciones" id="dias"></div>
+        </div>
+        <button class="boton" id="guardarPerfil">Guardar cambios</button>
+      </div>
+      <div class="tarjeta">
+        <p class="nota" style="margin-top:0">Los planes y porciones son orientativos para adultos sanos. No reemplazan la consulta con un nutricionista.</p>
+        <button class="boton secundario" id="borrarTodo">Borrar mis datos</button>
+      </div>
+    </div>
+  </main>
+
+  <nav>
+    <button data-vista="hoy" class="activo"><span class="i">🍽️</span>Hoy</button>
+    <button data-vista="recetas"><span class="i">📖</span>Recetas</button>
+    <button data-vista="progreso"><span class="i">🔥</span>Progreso</button>
+    <button data-vista="perfil"><span class="i">👤</span>Perfil</button>
+  </nav>
+</section>
+
+<!-- Ventana de receta -->
+<div class="fondo" id="fondo"><div class="hoja" id="hoja"></div></div>
+
+<!-- Aviso para instalar -->
+<div id="instalar" class="oculto">
+  <span id="instalarTxt" style="flex:1">Instalá Mi Día en tu celular</span>
+  <button class="si" id="instalarSi">Instalar</button>
+  <button class="no" id="instalarNo">✕</button>
+</div>
+
+<script>
+/* =========================================================
+   DATOS (los mismos de la planilla "Mi Día Saludable — Datos")
+   Para cambiar comidas o recetas, editá estas listas.
+   ========================================================= */
+const PLANES = {
+  P1:{nombre:"Día de entreno", chip:"🏃 Hoy entrenás", agua:2.5,
+      tip:"Hoy entrenás: comé la merienda 1–2 horas antes y no te saltees la cena después. Sumá medio litro más de agua."},
+  P2:{nombre:"Día de descanso", chip:"😌 Hoy descansás", agua:2,
+      tip:"Día de descanso: misma proteína, un poco menos de guarnición en la cena. Buen día para cocinar guarniciones para la semana."},
+  P3:{nombre:"Plan diario", chip:"🌿 Plan diario", agua:2,
+      tip:"La clave es simple: fruta en el desayuno o la merienda, y medio plato de verdura en el almuerzo y la cena."}
+};
+
+const COMIDAS = {
+  P1:[
+    {momento:"Desayuno", que:"Tostadas integrales con huevo + 1 fruta (con el mate)", porcion:"3 tostadas, 2 huevos, 1 banana o manzana", receta:"R14"},
+    {momento:"Almuerzo", que:"Pollo o carne + arroz o fideos + ensalada", porcion:"1 palma grande de proteína, 1 taza y media de guarnición, medio plato de ensalada", receta:"R09"},
+    {momento:"Merienda (pre-entreno)", que:"Yogur con avena y banana, 1–2 h antes de entrenar", porcion:"1 yogur, 4 cucharadas de avena, 1 banana", receta:"R12"},
+    {momento:"Cena (post-entreno)", que:"Proteína + guarnición del freezer + verdura", porcion:"1 palma grande, 1 taza y media de guarnición, verdura asada o brócoli", receta:"R02"}
+  ],
+  P2:[
+    {momento:"Desayuno", que:"Tostadas integrales con huevo + 1 fruta (con el mate)", porcion:"3 tostadas, 2 huevos, 1 fruta", receta:"R14"},
+    {momento:"Almuerzo", que:"Pollo o carne + arroz o fideos + ensalada", porcion:"1 palma grande de proteína, 1 taza y media de guarnición, medio plato de ensalada", receta:"R09"},
+    {momento:"Merienda", que:"Yogur con avena o pan con queso + 1 fruta", porcion:"1 yogur y 3 cucharadas de avena", receta:"R12"},
+    {momento:"Cena", que:"Proteína + verdura + poca guarnición", porcion:"1 palma grande, 1 taza de guarnición, medio plato de verdura", receta:"R11"}
+  ],
+  P3:[
+    {momento:"Desayuno", que:"Tostadas integrales con queso o huevo + 1 fruta", porcion:"2 tostadas, 1–2 huevos, 1 fruta", receta:"R14"},
+    {momento:"Almuerzo", que:"Proteína + guarnición + ensalada", porcion:"1 palma, 1 taza de guarnición, medio plato de ensalada", receta:"R13"},
+    {momento:"Merienda", que:"Yogur con avena o 1 fruta", porcion:"1 yogur, 2 cucharadas de avena", receta:"R12"},
+    {momento:"Cena", que:"Proteína + mucha verdura + poca guarnición", porcion:"1 palma, media taza de guarnición, medio plato de verdura", receta:"R06"}
+  ]
+};
+
+const RECETAS = [
+  {id:"R01",titulo:"Arroz para la semana",cat:"Guarnición",min:30,porc:6,freeza:true,heladera:4,freezer:3,ing:["500 g de arroz blanco o integral","Agua","Sal"],pasos:["Hervir el arroz con sal.","Enfriar rápido extendido en una fuente.","Porcionar de a 1 taza en bolsas con fecha."]},
+  {id:"R02",titulo:"Verduras asadas",cat:"Guarnición",min:45,porc:5,freeza:true,heladera:4,freezer:2,ing:["1 calabaza chica","3 zanahorias","2 cebollas","1 morrón","Aceite y sal"],pasos:["Cortar todo en cubos.","Mezclar con aceite y sal.","Horno fuerte 35–40 min, dando vuelta a la mitad.","Enfriar y porcionar."]},
+  {id:"R03",titulo:"Puré de calabaza y papa",cat:"Guarnición",min:30,porc:5,freeza:true,heladera:3,freezer:2,ing:["1 calabaza chica","3 papas","Aceite o manteca","Sal"],pasos:["Pelar y cortar.","Hervir hasta que estén blandas.","Pisar con un poco de aceite o manteca y sal.","Porcionar."]},
+  {id:"R04",titulo:"Papas al horno",cat:"Guarnición",min:35,porc:4,freeza:false,heladera:3,freezer:null,ing:["1 kg de papas","Aceite","Sal, romero o pimentón"],pasos:["Hervir las papas en cubos 8 min.","Escurrir y condimentar.","Terminar 25 min en horno fuerte."]},
+  {id:"R05",titulo:"Lentejas o garbanzos cocidos",cat:"Guarnición",min:45,porc:6,freeza:true,heladera:4,freezer:3,ing:["500 g de lentejas o garbanzos secos","Agua","Sal","1 hoja de laurel"],pasos:["Remojar 8 h (garbanzos 12 h).","Hervir 30–40 min con laurel.","Porcionar con un poco de su caldo."]},
+  {id:"R06",titulo:"Salteado de zapallitos y cebolla",cat:"Guarnición",min:15,porc:3,freeza:true,heladera:3,freezer:1,ing:["4 zapallitos","1 cebolla","Aceite","Sal"],pasos:["Cortar en rodajas finas.","Saltear en sartén con aceite 10 min.","Salar al final."]},
+  {id:"R07",titulo:"Fideos integrales",cat:"Guarnición",min:15,porc:5,freeza:true,heladera:3,freezer:1,ing:["500 g de fideos integrales","Agua y sal","Un chorrito de aceite"],pasos:["Hervir al dente.","Escurrir y mezclar con un chorrito de aceite para que no se peguen.","Porcionar."]},
+  {id:"R08",titulo:"Brócoli blanqueado",cat:"Guarnición",min:10,porc:4,freeza:true,heladera:4,freezer:3,ing:["2 plantas de brócoli","Agua","Sal"],pasos:["Separar en ramitos.","Hervir 3 min.","Pasar a agua fría y escurrir bien.","Guardar en bolsas."]},
+  {id:"R09",titulo:"Pollo al horno con limón",cat:"Principal",min:45,porc:4,freeza:true,heladera:3,freezer:3,ing:["4 presas o 1 kg de pechuga","1 limón","Ajo","Aceite, sal y orégano"],pasos:["Condimentar el pollo con limón, ajo, aceite y orégano.","Horno medio-fuerte 40 min.","Se puede cocinar el doble y freezar."]},
+  {id:"R10",titulo:"Bife a la plancha",cat:"Principal",min:15,porc:1,freeza:false,heladera:2,freezer:null,ing:["1 bife (palma grande)","Sal"],pasos:["Plancha o sartén bien caliente.","3–4 min por lado.","Salar al final."]},
+  {id:"R11",titulo:"Tortilla de verduras",cat:"Principal",min:30,porc:3,freeza:false,heladera:3,freezer:null,ing:["4 huevos","2 zapallitos o 1 taza de verduras asadas","1 cebolla","Queso","Sal"],pasos:["Saltear la cebolla y las verduras.","Mezclar con los huevos batidos y el queso.","Cocinar a fuego bajo tapado y dar vuelta."]},
+  {id:"R12",titulo:"Yogur con avena y banana",cat:"Desayuno / merienda",min:5,porc:1,freeza:false,heladera:1,freezer:null,ing:["1 yogur natural","3–4 cucharadas de avena","1 banana"],pasos:["Mezclar el yogur con la avena.","Agregar la banana en rodajas."]},
+  {id:"R13",titulo:"Ensalada básica",cat:"Ensalada",min:10,porc:2,freeza:false,heladera:1,freezer:null,ing:["Lechuga","2 tomates","1 zanahoria rallada","Aceite, sal y limón o vinagre"],pasos:["Lavar y cortar todo.","Condimentar en el momento de comer."]},
+  {id:"R14",titulo:"Tostadas con huevo",cat:"Desayuno / merienda",min:10,porc:1,freeza:false,heladera:null,freezer:null,ing:["3 rebanadas de pan integral","2 huevos","Sal"],pasos:["Tostar el pan.","Cocinar los huevos revueltos o a la plancha.","Servir encima."]}
+];
+
+/* =========================================================
+   GUARDADO EN EL CELULAR (localStorage)
+   ========================================================= */
+const guardar = (k,v)=>{ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+const leer = (k,def)=>{ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; }catch(e){ return def; } };
+
+let perfil = leer("mds_perfil", null);      // {nombre, deporte:true/false, dias:[0..6]}
+let registro = leer("mds_registro", {});    // {"2026-11-25": {frutas, verduras, agua, comidas:[bool]}}
+
+const DIAS_CORTOS = ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+const claveFecha = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const hoy = () => new Date();
+
+function planDelDia(fecha){
+  if(!perfil || !perfil.deporte) return "P3";
+  return perfil.dias.includes(fecha.getDay()) ? "P1" : "P2";
+}
+
+function datosDelDia(clave, plan){
+  if(!registro[clave]) registro[clave] = {frutas:0, verduras:0, agua:0, comidas:COMIDAS[plan].map(()=>false), plan};
+  // si cambió el plan (por ejemplo, cambiaste tus días), ajusta la cantidad de comidas
+  const r = registro[clave];
+  if(r.comidas.length !== COMIDAS[plan].length){ r.comidas = COMIDAS[plan].map((_,i)=>!!r.comidas[i]); r.plan = plan; }
+  return r;
+}
+
+function metasCumplidas(r){
+  if(!r) return 0;
+  const aguaMeta = PLANES[r.plan || "P3"].agua;
+  return [r.frutas>=2, r.verduras>=2, r.agua>=aguaMeta, r.comidas.every(Boolean)].filter(Boolean).length;
+}
+
+/* =========================================================
+   PANTALLA HOY
+   ========================================================= */
+function pintarHoy(){
+  const f = hoy(), clave = claveFecha(f), plan = planDelDia(f), r = datosDelDia(clave, plan);
+  const txtFecha = f.toLocaleDateString("es-AR",{weekday:"long", day:"numeric", month:"long"});
+  document.getElementById("fecha").textContent = txtFecha.charAt(0).toUpperCase() + txtFecha.slice(1);
+  document.getElementById("saludo").textContent = `Hola, ${perfil.nombre || "che"} 👋`;
+  document.getElementById("tipoDia").textContent = PLANES[plan].chip;
+  document.getElementById("tip").textContent = "💡 " + PLANES[plan].tip;
+
+  const aguaMeta = PLANES[plan].agua;
+  const metas = [
+    {k:"frutas",  icono:"🍎", nombre:"Frutas",   meta:2, paso:1,   fmt:v=>`${v} / 2`},
+    {k:"verduras",icono:"🥦", nombre:"Verduras", meta:2, paso:1,   fmt:v=>`${v} / 2`},
+    {k:"agua",    icono:"💧", nombre:"Agua",     meta:aguaMeta, paso:0.5, fmt:v=>`${v.toLocaleString("es-AR")} / ${aguaMeta.toLocaleString("es-AR")} L`}
+  ];
+  const cont = document.getElementById("metas");
+  cont.innerHTML = "";
+  metas.forEach(m=>{
+    const div = document.createElement("div");
+    div.className = "meta" + (r[m.k] >= m.meta ? " ok" : "");
+    div.innerHTML = `<div class="icono">${m.icono}</div><div class="nombre">${m.nombre}</div>
+      <div class="valor">${m.fmt(r[m.k])}</div>
+      <div class="contador"><button aria-label="Restar">−</button><button aria-label="Sumar">+</button></div>`;
+    const [menos, mas] = div.querySelectorAll("button");
+    menos.onclick = ()=>{ r[m.k] = Math.max(0, +(r[m.k]-m.paso).toFixed(1)); guardar("mds_registro", registro); pintarHoy(); };
+    mas.onclick   = ()=>{ r[m.k] = +(r[m.k]+m.paso).toFixed(1); guardar("mds_registro", registro); pintarHoy(); };
+    cont.appendChild(div);
+  });
+  // cuarta meta: comidas
+  const hechas = r.comidas.filter(Boolean).length, total = r.comidas.length;
+  const dc = document.createElement("div");
+  dc.className = "meta" + (hechas===total ? " ok" : "");
+  dc.innerHTML = `<div class="icono">🍽️</div><div class="nombre">Comidas</div><div class="valor">${hechas} / ${total}</div>
+    <div class="nombre">Tildalas abajo</div>`;
+  cont.appendChild(dc);
+
+  const lista = document.getElementById("comidas");
+  lista.innerHTML = "";
+  COMIDAS[plan].forEach((c,i)=>{
+    const t = document.createElement("div");
+    t.className = "tarjeta comida" + (r.comidas[i] ? " hecha" : "");
+    t.innerHTML = `<button class="check ${r.comidas[i]?"hecho":""}" aria-label="Marcar como hecha">${r.comidas[i]?"✓":""}</button>
+      <div style="flex:1"><div class="momento">${c.momento}</div><div class="que">${c.que}</div>
+      <div class="porcion">${c.porcion}</div>
+      ${c.receta ? `<button class="link">Ver receta →</button>` : ""}</div>`;
+    t.querySelector(".check").onclick = ()=>{ r.comidas[i] = !r.comidas[i]; guardar("mds_registro", registro); pintarHoy(); };
+    const l = t.querySelector(".link"); if(l) l.onclick = ()=>abrirReceta(c.receta);
+    lista.appendChild(t);
+  });
+}
+
+/* =========================================================
+   PANTALLA RECETAS
+   ========================================================= */
+const FILTROS = ["Todas","Para freezar","Guarnición","Principal","Desayuno / merienda","Ensalada"];
+let filtroActivo = "Todas";
+
+function pintarRecetas(){
+  const fb = document.getElementById("filtros");
+  fb.innerHTML = "";
+  FILTROS.forEach(f=>{
+    const b = document.createElement("button");
+    b.textContent = f; if(f===filtroActivo) b.className = "activo";
+    b.onclick = ()=>{ filtroActivo = f; pintarRecetas(); };
+    fb.appendChild(b);
+  });
+  const lista = document.getElementById("listaRecetas");
+  lista.innerHTML = "";
+  RECETAS.filter(r => filtroActivo==="Todas" || (filtroActivo==="Para freezar" ? r.freeza : r.cat===filtroActivo))
+    .forEach(r=>{
+      const t = document.createElement("div");
+      t.className = "tarjeta receta";
+      t.innerHTML = `<div class="titulo">${r.titulo}</div>
+        <div class="datos"><span class="etiqueta">${r.cat}</span>${r.freeza?'<span class="etiqueta frio">❄️ Freezer</span>':""} ⏱ ${r.min} min · ${r.porc} porc.</div>`;
+      t.onclick = ()=>abrirReceta(r.id);
+      lista.appendChild(t);
+    });
+}
+
+function abrirReceta(id){
+  const r = RECETAS.find(x=>x.id===id); if(!r) return;
+  const conserva = [
+    r.heladera ? `Heladera: ${r.heladera} días` : null,
+    r.freeza ? `Freezer: ${r.freezer} ${r.freezer===1?"mes":"meses"}` : "No conviene freezar"
+  ].filter(Boolean).join(" · ");
+  document.getElementById("hoja").innerHTML = `<button class="cerrar" aria-label="Cerrar">✕</button>
+    <h3>${r.titulo}</h3>
+    <div class="datos" style="color:var(--gris);font-size:14px">⏱ ${r.min} min · ${r.porc} porciones</div>
+    <h4>Ingredientes</h4><ul style="padding-left:20px">${r.ing.map(i=>`<li>${i}</li>`).join("")}</ul>
+    <h4>Pasos</h4><ol>${r.pasos.map(p=>`<li>${p}</li>`).join("")}</ol>
+    <h4>Conservación</h4><p>${conserva}</p>`;
+  document.getElementById("fondo").classList.add("abierto");
+  document.querySelector("#hoja .cerrar").onclick = cerrarReceta;
+}
+function cerrarReceta(){ document.getElementById("fondo").classList.remove("abierto"); }
+document.getElementById("fondo").onclick = e=>{ if(e.target.id==="fondo") cerrarReceta(); };
+
+/* =========================================================
+   PANTALLA PROGRESO
+   ========================================================= */
+function pintarProgreso(){
+  // racha: días seguidos con las 4 metas (si hoy todavía no está completo, cuenta desde ayer)
+  let racha = 0, d = hoy();
+  if(metasCumplidas(registro[claveFecha(d)]) < 4) d.setDate(d.getDate()-1);
+  while(metasCumplidas(registro[claveFecha(d)]) === 4){ racha++; d.setDate(d.getDate()-1); }
+  document.getElementById("rachaNum").textContent = racha;
+  document.getElementById("rachaTxt").textContent = racha===1 ? "día seguido cumpliendo tus metas" : "días seguidos cumpliendo tus metas";
+
+  const sem = document.getElementById("semana");
+  sem.innerHTML = "";
+  for(let i=6;i>=0;i--){
+    const f = hoy(); f.setDate(f.getDate()-i);
+    const n = metasCumplidas(registro[claveFecha(f)]);
+    const div = document.createElement("div");
+    div.className = "dia" + (i===0 ? " hoy" : "");
+    div.innerHTML = `${i===0?"Hoy":DIAS_CORTOS[f.getDay()]}<div class="punto ${n===4?"completo":n>0?"parcial":""}">${n===4?"✓":n||""}</div>`;
+    sem.appendChild(div);
+  }
+}
+
+/* =========================================================
+   PERFIL Y BIENVENIDA
+   ========================================================= */
+function armarOpciones(contId, seleccion, onCambio, multiple){
+  const cont = document.getElementById(contId);
+  if(multiple){
+    cont.innerHTML = "";
+    [1,2,3,4,5,6,0].forEach(n=>{
+      const b = document.createElement("button");
+      b.textContent = DIAS_CORTOS[n]; b.dataset.v = n;
+      if(seleccion.includes(n)) b.classList.add("activo");
+      b.onclick = ()=>{ b.classList.toggle("activo"); onCambio(); };
+      cont.appendChild(b);
+    });
+  } else {
+    cont.querySelectorAll("button").forEach(b=>{
+      b.classList.toggle("activo", b.dataset.v === seleccion);
+      b.onclick = ()=>{ cont.querySelectorAll("button").forEach(x=>x.classList.remove("activo")); b.classList.add("activo"); onCambio(b.dataset.v); };
+    });
+  }
+}
+const diasElegidos = id => [...document.querySelectorAll(`#${id} button.activo`)].map(b=>+b.dataset.v);
+const deporteElegido = id => { const b = document.querySelector(`#${id} button.activo`); return b ? b.dataset.v==="si" : null; };
+
+function iniciarBienvenida(){
+  document.getElementById("bienvenida").classList.remove("oculto");
+  armarOpciones("deporteIni", null, v=>document.getElementById("diasIniBox").classList.toggle("oculto", v!=="si"));
+  armarOpciones("diasIni", [], ()=>{}, true);
+  document.getElementById("empezar").onclick = ()=>{
+    const dep = deporteElegido("deporteIni");
+    if(dep===null){ alert("Contanos si hacés deporte 🙂"); return; }
+    perfil = { nombre: document.getElementById("nombreIni").value.trim(), deporte: dep, dias: dep ? diasElegidos("diasIni") : [] };
+    guardar("mds_perfil", perfil);
+    document.getElementById("bienvenida").classList.add("oculto");
+    iniciarApp();
+  };
+}
+
+function pintarPerfil(){
+  document.getElementById("nombre").value = perfil.nombre || "";
+  armarOpciones("deporte", perfil.deporte ? "si" : "no", v=>document.getElementById("diasBox").classList.toggle("oculto", v!=="si"));
+  document.getElementById("diasBox").classList.toggle("oculto", !perfil.deporte);
+  armarOpciones("dias", perfil.dias, ()=>{}, true);
+}
+document.getElementById("guardarPerfil").onclick = ()=>{
+  const dep = deporteElegido("deporte");
+  perfil = { nombre: document.getElementById("nombre").value.trim(), deporte: dep, dias: dep ? diasElegidos("dias") : [] };
+  guardar("mds_perfil", perfil);
+  mostrar("hoy");
+};
+document.getElementById("borrarTodo").onclick = ()=>{
+  if(!confirm("¿Borrar tu perfil y todo tu registro? No se puede deshacer.")) return;
+  try{ localStorage.removeItem("mds_perfil"); localStorage.removeItem("mds_registro"); }catch(e){}
+  location.reload();
+};
+
+/* =========================================================
+   NAVEGACIÓN
+   ========================================================= */
+function mostrar(vista){
+  ["hoy","recetas","progreso","perfil"].forEach(v=>document.getElementById("vista-"+v).classList.toggle("oculto", v!==vista));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("activo", b.dataset.vista===vista));
+  if(vista==="hoy") pintarHoy();
+  if(vista==="recetas") pintarRecetas();
+  if(vista==="progreso") pintarProgreso();
+  if(vista==="perfil") pintarPerfil();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick = ()=>mostrar(b.dataset.vista));
+
+function iniciarApp(){
+  document.getElementById("app").classList.remove("oculto");
+  mostrar("hoy");
+}
+
+// Si cambia el día con la app abierta, refresca al volver
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && perfil) pintarHoy(); });
+
+/* =========================================================
+   INSTALAR EN EL CELULAR
+   ========================================================= */
+let eventoInstalar = null;
+const yaInstalada = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const avisoCerrado = leer("mds_aviso_instalar", false);
+
+window.addEventListener("beforeinstallprompt", e=>{
+  e.preventDefault(); eventoInstalar = e;
+  if(!yaInstalada && !avisoCerrado) document.getElementById("instalar").classList.remove("oculto");
+});
+document.getElementById("instalarSi").onclick = async ()=>{
+  if(eventoInstalar){ eventoInstalar.prompt(); await eventoInstalar.userChoice; eventoInstalar = null; }
+  document.getElementById("instalar").classList.add("oculto");
+};
+document.getElementById("instalarNo").onclick = ()=>{
+  document.getElementById("instalar").classList.add("oculto"); guardar("mds_aviso_instalar", true);
+};
+if(esIOS && !yaInstalada && !avisoCerrado){
+  document.getElementById("instalarTxt").textContent = "Para instalarla: tocá Compartir ⬆️ y después \"Agregar a inicio\"";
+  document.getElementById("instalarSi").classList.add("oculto");
+  document.getElementById("instalar").classList.remove("oculto");
+}
+
+if("serviceWorker" in navigator && location.protocol === "https:"){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+
+/* ===== ARRANQUE ===== */
+if(perfil) iniciarApp(); else iniciarBienvenida();
+</script>
+</body>
+</html>
