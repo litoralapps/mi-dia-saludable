@@ -1,6 +1,6 @@
 // Service worker: guarda la app para que abra rápido.
 // Cuando subas archivos nuevos, cambiá el número de VERSION para que los celulares bajen lo nuevo.
-const VERSION = 'mds-13';
+const VERSION = 'mds-14';
 const ARCHIVOS = ['./', './index.html', './config.js', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {

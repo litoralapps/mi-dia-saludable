@@ -196,6 +196,15 @@
   .plan-comida.elegida{border-color:var(--verde-medio);background:#fbfdfb}
   .lista-prep{padding-left:18px;line-height:1.6;font-size:14px}
   .lista-prep li{margin-bottom:4px}
+  .buscador-armar{position:sticky;top:-20px;z-index:2;background:var(--crema);padding:12px 0 4px;margin-top:6px}
+  .agregar-nuevo{width:100%;margin-top:12px;border:1.5px dashed var(--verde-medio);background:#fbfdfb;color:var(--verde);font-weight:700;font-size:14px;padding:12px;border-radius:14px}
+  .nuevo-al{margin-top:10px;border-color:var(--verde-medio)}
+  .opciones.tipos{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .opciones.tipos button{padding:9px 4px;font-size:13px;text-align:center}
+  .fila-chica{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+  .chip-fav{display:inline-flex;border:1px solid #f3d5a8;background:var(--naranja-claro);border-radius:20px;overflow:hidden}
+  .chip-fav button{border:none;background:none;padding:8px 10px;font-size:14px;color:#8a4b12}
+  .chip-fav button+button{padding:8px 10px 8px 2px;opacity:.6}
   /* Barra inferior */
   nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--borde);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:10}
   nav button{flex:1;border:none;background:none;padding:10px 0 12px;font-size:12px;color:var(--gris)}
@@ -1274,18 +1283,62 @@ function guiaPlato(items, m){
 let armando = null; // {momento, items:[[id,cant]]}
 function abrirArmar(momento, itemsIniciales, opciones){
   const {d} = diaDeHoy(), comi = !!(opciones && opciones.comi);
-  armando = {momento, comi, items: JSON.parse(JSON.stringify(itemsIniciales || d.comidas[momento] || [])), verTodos:comi, busqueda:""};
+  armando = {momento, comi, items: JSON.parse(JSON.stringify(itemsIniciales || d.comidas[momento] || [])), busqueda:"", abiertas:new Set(), nuevo:false};
   pintarArmar(); abrirHoja();
+}
+// Lo que más comés (últimos 30 días); pesa el doble si fue en esta misma comida
+function frecuentes(m){
+  const cuenta = {}, limite = Date.now() - 30*864e5;
+  Object.keys(registro).forEach(k=>{
+    const d = registro[k]; if(!d || !d.comidas || Array.isArray(d.comidas) || fechaDeClave(k).getTime() < limite) return;
+    Object.entries(d.comidas).forEach(([mm, items])=>(items||[]).forEach(([id])=>{ if(!String(id).startsWith("foto_")) cuenta[id] = (cuenta[id]||0) + (mm===m ? 2 : 1); }));
+  });
+  return Object.keys(cuenta).sort((a,b)=>cuenta[b]-cuenta[a]).map(id=>alimento(id)).filter(a=>a && permitido(a));
 }
 function pintarArmar(){
   const m = armando.momento, meta = objetivoDe(m), t = totales(armando.items), c = consejos(armando.items, m);
-  const tengo = disponibles();
-  const fuente = (armando.verTodos || !tengo.length) ? todosLosAlimentos().filter(permitido) : tengo;
-  const q = armando.busqueda.toLowerCase();
-  const lista = fuente.filter(a=>!q || a.n.toLowerCase().includes(q));
+  const q = quitarTildes(armando.busqueda.trim());
   const elegidos = armando.items.map(([id])=>id);
-  const ideas = viandasPermitidas().filter(v=>v.m.includes(m)).map(v=>({v, falta:faltantes(v)})).sort((a,b)=>a.falta.length-b.falta.length).slice(0,3);
+  const todos = todosLosAlimentos().filter(permitido);
+  const chip = a => `<button class="chip-al ${elegidos.includes(a.id)?"activo":""} ${a.mio?"mio":""}" data-al="${a.id}">${elegidos.includes(a.id)?"✓ ":""}${esc(a.n)}</button>`;
+  const ideas = armando.comi ? [] : viandasPermitidas().filter(v=>v.m.includes(m)).map(v=>({v, falta:faltantes(v)})).sort((a,b)=>a.falta.length-b.falta.length).slice(0,3);
   const favs = (perfil.favoritas||[]).filter(f=>f.m===m);
+
+  // ---- Selector de alimentos ----
+  let selector = "";
+  if(armando.nuevo){
+    selector = `<div class="tarjeta nuevo-al">
+      <div style="font-weight:700;font-size:16px">＋ Alimento nuevo</div>
+      <label for="nNombre">Nombre</label><input type="text" id="nNombre" value="${esc(armando.busqueda.trim())}" placeholder="Ej: Empanada de carne">
+      <label>¿Qué tipo de alimento es?</label>
+      <div class="opciones tipos" id="nCat">${Object.keys(CATEGORIAS).map(c=>`<button data-v="${c}">${CATEGORIAS[c].ic} ${({prot:"Carne / huevo",lac:"Lácteo",carb:"Pan / cereal",fruta:"Fruta",verd:"Verdura",extra:"Otro"})[c]}</button>`).join("")}</div>
+      <label for="nPorcion">Porción</label><input type="text" id="nPorcion" placeholder="Ej: 1 unidad, 1 plato, 1 taza">
+      <div class="dos">
+        <div><label for="nKcal">Calorías</label><input type="text" inputmode="numeric" id="nKcal" placeholder="Opcional"></div>
+        <div><label for="nProt">Proteína (g)</label><input type="text" inputmode="decimal" id="nProt" placeholder="Opcional"></div>
+      </div>
+      <p class="nota">Si no sabés los números dejalos vacíos: usamos un promedio según el tipo.</p>
+      <p class="nota" id="nError" style="color:var(--rojo);margin-top:4px"></p>
+      <div class="fila-botones"><button class="boton sec" id="nCancelar">Cancelar</button><button class="boton" id="nGuardar">Agregar a lo que comí</button></div>
+    </div>`;
+  } else if(q){
+    const res = todos.filter(a=>quitarTildes(a.n).includes(q)).slice(0,30);
+    selector = `${res.length ? `<div class="chips" style="margin-top:10px">${res.map(chip).join("")}</div>` : `<p class="vacio" style="margin:12px 2px 0">No encontré "${esc(armando.busqueda.trim())}" en la lista.</p>`}
+      <button class="agregar-nuevo" id="agregarNuevo">＋ Agregar "${esc(armando.busqueda.trim())}" como alimento nuevo</button>`;
+  } else {
+    const frec = frecuentes(m).slice(0,8), idsFrec = frec.map(a=>a.id);
+    const enCasa = disponibles().filter(a=>!idsFrec.includes(a.id));
+    selector = `
+      ${frec.length ? `<div class="cat-t">⭐ Lo que comés seguido</div><div class="chips">${frec.map(chip).join("")}</div>` : ""}
+      ${enCasa.length ? `<div class="cat-t">🧺 En casa</div><div class="chips">${enCasa.map(chip).join("")}</div>` : ""}
+      <div class="cat-t">📂 Todos los alimentos</div>
+      ${Object.keys(CATEGORIAS).map(cat=>{ const xs = todos.filter(a=>a.cat===cat); if(!xs.length) return "";
+        const n = xs.filter(a=>elegidos.includes(a.id)).length;
+        return `<details class="acordeon" data-cat="${cat}" ${armando.abiertas.has(cat)?"open":""}>
+          <summary><span>${CATEGORIAS[cat].ic} ${CATEGORIAS[cat].nombre}</span><span class="cuenta ${n?"si":""}">${n ? n+" elegido"+(n>1?"s":"") : xs.length}</span></summary>
+          <div class="chips">${xs.map(chip).join("")}</div></details>`; }).join("")}
+      <button class="agregar-nuevo" id="agregarNuevo">＋ ¿No está en la lista? Agregalo</button>`;
+  }
 
   $("hoja").innerHTML = `
     <div class="hoja-t"><div><h3>${MOMENTOS[m].ic} ${armando.comi ? `¿Qué comiste ${fraseMomento(m)}?` : "Armar "+MOMENTOS[m].n.toLowerCase()}</h3>
@@ -1293,49 +1346,40 @@ function pintarArmar(){
       <button class="cerrar" id="cerrarHoja" aria-label="Cerrar">✕</button></div>
 
     <div class="tarjeta" style="margin-top:12px">
-      ${guiaPlato(armando.items, m)}
       ${armando.items.length ? armando.items.map(([id,cant],i)=>{ const a = alimento(id); if(!a) return "";
-        return `<div class="sel"><div class="n">${esc(a.n)}<small>${esc(a.p)} · ${fmtN(a.kcal*cant)} kcal · ${fmtN(a.prot*cant)} g prot.</small></div>
+        return `<div class="sel"><div class="n">${esc(a.n)}<small>${esc(a.p)} · ${fmtN(a.kcal*cant)} kcal</small></div>
           <div class="stepper"><button data-i="${i}" data-d="-0.5" aria-label="Menos">−</button><b>${fmtQ(cant)}</b><button data-i="${i}" data-d="0.5" aria-label="Más">+</button></div></div>`; }).join("")
-        : `<p class="vacio" style="margin:10px 0 0">${armando.comi ? "Tildá abajo lo que comiste y te digo si está bien o qué reforzar." : "Elegí abajo los alimentos. Arriba ves si el plato queda completo."}</p>`}
-      ${armando.items.length ? `<div class="resumen-linea"><span>Total aprox.</span><b>${fmtN(t.kcal)} kcal · ${fmtN(t.prot)} g prot.</b></div>
-        <div class="fb ${c.ok?"ok":"mejorar"}">${c.txt}</div>
-        <button class="link" id="guardarFav">⭐ Guardar como favorita</button>` : ""}
+        + guiaPlato(armando.items, m)
+        + `<div class="fb ${c.ok?"ok":"mejorar"}">${c.txt}</div>
+           <div class="fila-chica"><span class="nota" style="margin:0">≈ ${fmtN(t.kcal)} kcal · ${fmtN(t.prot)} g prot.</span><button class="link" id="guardarFav">⭐ Guardar como favorita</button></div>`
+        : `<p class="vacio" style="margin:0">${armando.comi ? "Buscá o tocá abajo lo que comiste. Te digo si está bien o qué reforzar." : "Elegí abajo los alimentos. Te voy diciendo si el plato queda completo."}</p>`}
     </div>
 
-    ${favs.length ? `<h4>⭐ Mis favoritas</h4>${favs.map(f=>`<div class="tarjeta" style="padding:12px 14px;display:flex;align-items:center;gap:10px">
-        <div style="flex:1;font-size:15px">${esc(f.n)}</div>
-        <button class="link" data-fav="${f.id}">Usar</button><button class="link" style="color:var(--gris)" data-borrarfav="${f.id}" aria-label="Borrar favorita">✕</button></div>`).join("")}` : ""}
+    ${favs.length ? `<div class="cat-t">⭐ Tus favoritas</div><div class="chips">${favs.map(f=>`<span class="chip-fav"><button data-fav="${f.id}">${esc(f.n)}</button><button data-borrarfav="${f.id}" aria-label="Borrar favorita">✕</button></span>`).join("")}</div>` : ""}
 
-    ${ideas.length && !armando.comi ? `<h4>Ideas para ${MOMENTOS[m].n.toLowerCase()}</h4>
-      ${ideas.map(({v,falta})=>`<div class="tarjeta vianda" style="padding:12px 14px">
-        <div class="t" style="font-size:15px">${esc(v.t)}</div>
-        <span class="etq ${falta.length?"falta":"ok"}">${falta.length?"Te falta: "+falta.map(a=>a.n.toLowerCase()).join(", "):"✓ Tenés todo"}</span>
-        <div><button class="link" data-idea="${v.id}">Usar esta →</button></div></div>`).join("")}` : ""}
+    ${ideas.length ? `<details class="acordeon" style="margin-top:10px"><summary><span>💡 Ideas para ${MOMENTOS[m].n.toLowerCase()}</span><span class="cuenta">${ideas.length}</span></summary>
+      ${ideas.map(({v,falta})=>`<div class="sel"><div class="n">${esc(v.t)}<small>${falta.length?"Te falta: "+falta.map(a=>a.n.toLowerCase()).join(", "):"✓ Tenés todo"}</small></div><button class="link" data-idea="${v.id}">Usar</button></div>`).join("")}</details>` : ""}
 
-    <h4>${(armando.verTodos || !tengo.length) ? "Todos los alimentos" : "Lo que tengo"}</h4>
-    ${!tengo.length ? `<p class="nota" style="margin:0 2px 10px">Todavía no marcaste qué tenés en casa, así que te mostramos todo.</p>` : ""}
-    <input type="search" id="buscarArmar" placeholder="🔍 Buscar" value="${esc(armando.busqueda)}">
-    ${Object.keys(CATEGORIAS).map(cat=>{ const xs = lista.filter(a=>a.cat===cat); if(!xs.length) return "";
-      return `<div class="cat-t">${CATEGORIAS[cat].ic} ${CATEGORIAS[cat].nombre}</div><div class="chips">${
-        xs.map(a=>`<button class="chip-al ${elegidos.includes(a.id)?"activo":""}" data-al="${a.id}">${elegidos.includes(a.id)?"✓ ":""}${esc(a.n)}</button>`).join("")}</div>`; }).join("")}
-    ${tengo.length ? `<button class="link" id="verTodos" style="margin-top:10px">${armando.verTodos?"Ver solo lo que tengo":"Ver todos los alimentos"}</button>` : ""}
+    <div class="buscador-armar"><input type="search" id="buscarArmar" placeholder="🔍 Buscá un alimento (ej: yogur, empanada)" value="${esc(armando.busqueda)}" ${armando.nuevo?"disabled":""}></div>
+    ${selector}
 
-    <div class="pie-hoja"><div class="fila-botones">
+    <div class="pie-hoja ${armando.nuevo?"oculto":""}"><div class="fila-botones">
       ${armando.items.length ? `<button class="boton sec" id="vaciar">Vaciar</button>` : ""}
       <button class="boton" id="guardarComida">${armando.comi ? "Listo, guardar lo que comí" : "Guardar "+MOMENTOS[m].n.toLowerCase()}</button></div></div>`;
 
+  const repintar = ()=>{ const y = $("hoja").scrollTop; pintarArmar(); $("hoja").scrollTop = y; };
   $("cerrarHoja").onclick = cerrarHoja;
   $("hoja").querySelectorAll(".stepper button").forEach(b=>b.onclick = ()=>{
     const i = +b.dataset.i, nuevo = +(armando.items[i][1] + +b.dataset.d).toFixed(1);
     if(nuevo<=0) armando.items.splice(i,1); else armando.items[i][1] = nuevo;
-    pintarArmar();
+    repintar();
   });
   $("hoja").querySelectorAll("[data-al]").forEach(b=>b.onclick = ()=>{
     const id = b.dataset.al, i = armando.items.findIndex(x=>x[0]===id);
     if(i>=0) armando.items.splice(i,1); else armando.items.push([id,1]);
-    const y = $("hoja").scrollTop; pintarArmar(); $("hoja").scrollTop = y;
+    repintar();
   });
+  $("hoja").querySelectorAll("details.acordeon[data-cat]").forEach(dt=>dt.ontoggle = ()=>{ dt.open ? armando.abiertas.add(dt.dataset.cat) : armando.abiertas.delete(dt.dataset.cat); });
   $("hoja").querySelectorAll("[data-idea]").forEach(b=>b.onclick = ()=>{
     const v = VIANDAS.find(x=>x.id===b.dataset.idea); armando.items = JSON.parse(JSON.stringify(adaptarVianda(v).items)); pintarArmar(); $("hoja").scrollTop = 0;
   });
@@ -1346,19 +1390,33 @@ function pintarArmar(){
   });
   $("hoja").querySelectorAll("[data-borrarfav]").forEach(b=>b.onclick = ()=>{
     if(!confirm("¿Borrar esta favorita?")) return;
-    perfil.favoritas = perfil.favoritas.filter(x=>x.id!==b.dataset.borrarfav); subirPerfil(); pintarArmar();
+    perfil.favoritas = perfil.favoritas.filter(x=>x.id!==b.dataset.borrarfav); subirPerfil(); repintar();
   });
   const gf = $("guardarFav"); if(gf) gf.onclick = ()=>{
     const sugerido = armando.items.map(([id])=>alimento(id)).filter(Boolean).map(a=>a.n).slice(0,3).join(" + ");
     const n = prompt("Nombre de la favorita:", sugerido); if(!n) return;
     const f = {id:"fav_"+Date.now(), n:n.trim().slice(0,60), m, items:JSON.parse(JSON.stringify(armando.items))};
     copiarDefs(f.items, diaDeHoy().d.fotoAl, f);
-    perfil.favoritas = (perfil.favoritas||[]).concat(f); subirPerfil(); pintarArmar();
+    perfil.favoritas = (perfil.favoritas||[]).concat(f); subirPerfil(); repintar();
   };
-  const vt = $("verTodos"); if(vt) vt.onclick = ()=>{ armando.verTodos = !armando.verTodos; pintarArmar(); };
   const bus = $("buscarArmar");
   bus.oninput = ()=>{ armando.busqueda = bus.value; const pos = bus.selectionStart; pintarArmar(); const nb = $("buscarArmar"); nb.focus(); nb.setSelectionRange(pos,pos); };
-  const vac = $("vaciar"); if(vac) vac.onclick = ()=>{ armando.items = []; pintarArmar(); };
+  const an = $("agregarNuevo"); if(an) an.onclick = ()=>{ armando.nuevo = true; pintarArmar(); const f = $("nNombre"); if(f){ f.scrollIntoView({block:"center"}); if(!f.value) f.focus(); } };
+  if(armando.nuevo){
+    elegirUno($("nCat"), null);
+    $("nCancelar").onclick = ()=>{ armando.nuevo = false; repintar(); };
+    $("nGuardar").onclick = ()=>{
+      const n = $("nNombre").value.trim(), cat = valoresActivos($("nCat"))[0];
+      if(!n || !cat){ $("nError").textContent = "Poné el nombre y elegí el tipo."; return; }
+      const kcal = num("nKcal",0,3000), prot = num("nProt",0,200);
+      const a = {id:"mio_"+Date.now(), n:n.slice(0,60), cat, p:$("nPorcion").value.trim().slice(0,30) || "1 porción",
+                 kcal: kcal ?? PROMEDIO_CAT[cat].kcal, prot: prot ?? PROMEDIO_CAT[cat].prot, mio:true};
+      perfil.misAlimentos = (perfil.misAlimentos||[]).concat(a); subirPerfil();
+      armando.items.push([a.id, 1]); armando.nuevo = false; armando.busqueda = "";
+      pintarArmar(); $("hoja").scrollTop = 0;
+    };
+  }
+  const vac = $("vaciar"); if(vac) vac.onclick = ()=>{ armando.items = []; repintar(); };
   $("guardarComida").onclick = ()=>{
     const {k, d} = diaDeHoy();
     if(armando.items.length) d.comidas[armando.momento] = armando.items; else delete d.comidas[armando.momento];
