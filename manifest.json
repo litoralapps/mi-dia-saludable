@@ -1,7 +1,7 @@
 {
   "name": "Mi Día Saludable",
   "short_name": "Mi Día",
-  "description": "Qué comer hoy, simple y sin vueltas.",
+  "description": "Qué comer hoy, simple y sin vueltas. Una app de Litoral Apps.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
