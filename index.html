@@ -205,6 +205,14 @@
   .chip-fav{display:inline-flex;border:1px solid #f3d5a8;background:var(--naranja-claro);border-radius:20px;overflow:hidden}
   .chip-fav button{border:none;background:none;padding:8px 10px;font-size:14px;color:#8a4b12}
   .chip-fav button+button{padding:8px 10px 8px 2px;opacity:.6}
+  .barra-fecha{display:flex;align-items:center;gap:8px;background:var(--tarjeta);border:1px solid var(--borde);border-radius:14px;padding:6px;margin-bottom:12px}
+  .barra-fecha button{width:40px;height:40px;border:none;border-radius:10px;background:var(--crema);font-size:22px;color:var(--verde-osc);flex:none}
+  .barra-fecha button:disabled{opacity:.3}
+  .bf-txt{flex:1;text-align:center;line-height:1.25}
+  .bf-txt b{display:block;font-size:15px}
+  .bf-txt small{font-size:12px;color:var(--gris)}
+  .barra-fecha.pasado{border-color:#f3d5a8;background:var(--naranja-claro)}
+  .barra-fecha.pasado small{color:#8a4b12}
   /* Barra inferior */
   nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--borde);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:10}
   nav button{flex:1;border:none;background:none;padding:10px 0 12px;font-size:12px;color:var(--gris)}
@@ -351,9 +359,10 @@
     <div id="vista-hoy">
       <div class="segmento" id="segDia" style="margin-bottom:12px"><button data-v="hoy" class="activo">🍽️ Hoy</button><button data-v="manana">🎒 Mañana</button></div>
       <div id="bloqueHoy">
+        <div class="barra-fecha" id="barraFecha"></div>
         <div id="avisoAyer"></div>
         <div class="tarjeta" id="resumen"></div>
-        <h2>Mis comidas de hoy<span class="ayuda">Tocá una comida para ver qué comer o cargar lo que comiste</span></h2>
+        <h2 id="tituloComidas">Mis comidas de hoy<span class="ayuda">Tocá una comida para ver qué comer o cargar lo que comiste</span></h2>
         <div id="comidasHoy"></div>
         <button class="boton sec" id="irManana" style="margin:6px 0 8px">🎒 Planear y preparar lo de mañana</button>
       </div>
@@ -615,7 +624,7 @@ function mostrarEstado(){
    4. CÁLCULOS
    ================================================================= */
 const todosLosAlimentos = () => ALIMENTOS_BASE.concat((perfil && perfil.misAlimentos) || []);
-const alimento = id => todosLosAlimentos().find(a=>a.id===id) || ((registro[claveFecha(new Date())]||{}).fotoAl||{})[id];
+const alimento = id => todosLosAlimentos().find(a=>a.id===id) || ((registro[claveVista()]||{}).fotoAl||{})[id];
 function permitido(a){
   const r = (perfil && perfil.restricciones) || [], t = a.t || [];
   if(r.includes("vegetariano") && t.includes("carne")) return false;
@@ -885,17 +894,40 @@ function mostrarIdeal(bienvenida){
 /* =================================================================
    7. HOY
    ================================================================= */
+let fechaVista = null;   // clave "AAAA-MM-DD" de un día anterior que se está cargando; null = hoy
+const claveVista = () => fechaVista || claveFecha(new Date());
+const esPasado = () => !!fechaVista && fechaVista !== claveFecha(new Date());
+function irADia(k){
+  const hoy = claveFecha(new Date());
+  fechaVista = (!k || k >= hoy) ? null : k;
+  abiertasDia = "";
+  if(vistaActual !== "hoy" || vistaDia !== "hoy"){ vistaDia = "hoy"; mostrar("hoy"); } else pintarHoy();
+  window.scrollTo(0,0);
+}
+function diaRelativo(k, dias){ const f = fechaDeClave(k); f.setDate(f.getDate()+dias); return claveFecha(f); }
+function nombreLargo(k){ const s = fechaDeClave(k).toLocaleDateString("es-AR",{weekday:"long", day:"numeric", month:"long"}); return s.charAt(0).toUpperCase()+s.slice(1); }
 function diaDeHoy(){
-  const k = claveFecha(new Date());
+  const k = claveVista();
   if(!registro[k] || Array.isArray(registro[k].comidas)) registro[k] = {agua:0, comidas:{}};
   return {k, d:registro[k]};
 }
 function pintarHoy(){
-  const {k, d} = diaDeHoy(), ideal = calcularIdeal(perfil);
+  const {k, d} = diaDeHoy(), ideal = calcularIdeal(perfil), pasado = esPasado(), hoyK = claveFecha(new Date());
   pintarCabecera();
+  const limite = diaRelativo(hoyK, -30);
+  $("barraFecha").innerHTML = `<button id="diaAnt" aria-label="Día anterior" ${k <= limite ? "disabled" : ""}>‹</button>
+    <div class="bf-txt"><b>${pasado ? nombreLargo(k) : "Hoy"}</b>${pasado ? `<small>📅 Estás cargando un día anterior</small>` : `<small>${nombreLargo(k)}</small>`}</div>
+    <button id="diaSig" aria-label="Día siguiente" ${pasado ? "" : "disabled"}>›</button>`;
+  $("barraFecha").classList.toggle("pasado", pasado);
+  $("diaAnt").onclick = ()=>irADia(diaRelativo(k, -1));
+  $("diaSig").onclick = ()=>irADia(diaRelativo(k, 1));
+  $("tituloComidas").innerHTML = pasado ? `Comidas de ese día<span class="ayuda">Cargá lo que te acuerdes que comiste</span>` : `Mis comidas de hoy<span class="ayuda">Tocá una comida para ver qué comer o cargar lo que comiste</span>`;
+  $("irManana").textContent = pasado ? "↩ Volver a hoy" : "🎒 Planear y preparar lo de mañana";
+  $("irManana").onclick = pasado ? ()=>irADia(null) : ()=>{ mostrarDia("manana"); window.scrollTo(0,0); };
   let t = {kcal:0,prot:0,fruta:0,verd:0};
   momentosConComida(d).forEach(m=>{ const x = totales(d.comidas[m]); for(const c in t) t[c]+=x[c]; });
-  const aguaMeta = hoyEntrena() ? ideal.aguaEntreno : ideal.agua;
+  const entrenaEseDia = perfil.deporte && (perfil.dias||[]).includes(fechaDeClave(k).getDay());
+  const aguaMeta = entrenaEseDia ? ideal.aguaEntreno : ideal.agua;
   const barra = (v,meta)=>`<div class="barra ${v>meta*1.1?"pasado":""}"><i style="width:${Math.min(100, v/meta*100)}%"></i></div>`;
   $("resumen").innerHTML = `
     <div class="mini" style="margin-top:0">
@@ -910,16 +942,17 @@ function pintarHoy(){
       <div class="resumen-linea"><span>🥩 Proteína</span><b>${fmtN(t.prot)} / ${ideal.proteina} g</b></div>${barra(t.prot, ideal.proteina)}
       <p class="nota">Son estimaciones: nadie pesa la comida. Usalas como guía, no como cuenta exacta.</p>
     </details>
-    <button class="link" id="btnResumenHoy" style="margin-top:4px">📋 ¿Cómo voy hoy? Ver resumen →</button>`;
+    <button class="link" id="btnResumenHoy" style="margin-top:4px">📋 ${pasado ? "Ver resumen de ese día" : "¿Cómo voy hoy? Ver resumen"} →</button>`;
   $("resumen").querySelector("details").ontoggle = e=>guardar("mds_ver_numeros", e.target.open);
   $("aguaMas").onclick = ()=>{ d.agua = +(d.agua+0.25).toFixed(2); guardarRegistro(k); pintarHoy(); };
   $("aguaMenos").onclick = ()=>{ d.agua = Math.max(0, +(d.agua-0.25).toFixed(2)); guardarRegistro(k); pintarHoy(); };
 
-  const ayer = registro[claveFecha(new Date(Date.now()-864e5))];
+  const ayer = registro[diaRelativo(k, -1)];
   $("comidasHoy").innerHTML = "";
   const yaSugeridas = [];
-  if(abiertasDia !== k){ abiertasDia = k; abiertas = new Set([comidaQueToca(d)].filter(Boolean)); }
-  $("avisoAyer").innerHTML = tarjetaAyer();
+  if(abiertasDia !== k){ abiertasDia = k; abiertas = new Set(pasado ? momentosDelDia().filter(m=>!(d.comidas[m]||[]).length) : [comidaQueToca(d)].filter(Boolean)); }
+  $("avisoAyer").innerHTML = pasado ? "" : tarjetaAyer();
+  const ca = $("completarAyer"); if(ca) ca.onclick = ()=>irADia(diaRelativo(hoyK, -1));
   if($("verAyer")){ const ka = claveFecha(new Date(Date.now()-864e5));
     $("verAyer").onclick = ()=>{ guardar("mds_resumen_visto", ka); abrirResumen(ka); $("avisoAyer").innerHTML = ""; };
     $("cerrarAyer").onclick = ()=>{ guardar("mds_resumen_visto", ka); $("avisoAyer").innerHTML = ""; }; }
@@ -929,14 +962,14 @@ function pintarHoy(){
     const deAyer = ayer && !Array.isArray(ayer.comidas) && ayer.comidas && ayer.comidas[m];
     const card = document.createElement("div");
     const plan = d.plan && d.plan[m];
-    const sug = items.length ? null : plan
+    const sug = (items.length || pasado) ? null : plan
       ? {v: VIANDAS.find(x=>x.id===plan.vid) || {id:"plan", t:plan.t}, items: plan.items, cambios:[], pistas:[], falta:[], total:1, plan:true}
       : sugerencia(m, d, yaSugeridas, {llevar: llevo().includes(m)});
     if(sug) yaSugeridas.push(sug.v.id);
     const cargada = items.length > 0, abierta = abiertas.has(m);
     const nombresItems = items.map(([id])=>{ const a = alimento(id); return a ? a.n.split(" (")[0].toLowerCase() : ""; }).filter(Boolean).join(", ");
     const linea = cargada ? nombresItems : (sug ? (sug.plan ? "Planeado: " : "Sugerencia: ") + sug.v.t : "Sin cargar");
-    const estado = cargada ? (c.ok ? `<span class="estado ok">✓ Bien</span>` : `<span class="estado mejorar">💡 Mejorable</span>`) : `<span class="estado">Pendiente</span>`;
+    const estado = cargada ? (c.ok ? `<span class="estado ok">✓ Bien</span>` : `<span class="estado mejorar">💡 Mejorable</span>`) : `<span class="estado">${pasado ? "Sin cargar" : "Pendiente"}</span>`;
     card.className = `comida ${abierta?"abierta":""} ${cargada?"cargada":""}`;
     card.innerHTML = `<button class="comida-cab" data-a="toggle" aria-expanded="${abierta}">
         <span class="ic">${MOMENTOS[m].ic}</span>
@@ -958,13 +991,13 @@ function pintarHoy(){
         </div>` : ""}
         <div class="fila-botones">
           ${sug ? `<button class="boton chico" data-a="comi">✓ Comí esto</button>` : ""}
-          <button class="boton chico ${sug?"sec":""}" data-a="otra">✏️ Comí otra cosa</button>
+          <button class="boton chico ${sug?"sec":""}" data-a="otra">✏️ ${pasado ? "Cargar lo que comí" : "Comí otra cosa"}</button>
         </div>
         <div class="pastillas">
-          ${deAyer && deAyer.length ? `<button data-a="repetir">↺ Igual que ayer</button>` : ""}
-          <button data-a="foto">📷 Foto</button>
+          ${deAyer && deAyer.length ? `<button data-a="repetir">↺ Igual que ${pasado ? "el día anterior" : "ayer"}</button>` : ""}
+          ${pasado ? "" : `<button data-a="foto">📷 Foto</button>
           ${sug && sug.v.pasos ? `<button data-a="verSug">📖 Receta</button>` : ""}
-          <button data-a="vianda">🥗 Ideas</button>
+          <button data-a="vianda">🥗 Ideas</button>`}
         </div>`}
       </div>`;
     const on = (a, fn)=>card.querySelectorAll(`[data-a="${a}"]`).forEach(b=>b.onclick = fn);
@@ -1067,19 +1100,30 @@ function abrirResumen(k){
       return `<button class="dia-res ${kk===k?"actual":""}" data-dia="${kk}"><span>${kk===claveFecha(new Date())?"Hoy":DIAS_CORTOS[f.getDay()]}</span>
         <b class="${p===null?"":p>=0.8?"verde":p>=0.5?"medio":"bajo"}">${p===null?"–":x.puntos}</b></button>`; }).join("")}</div>
       <p class="nota">Tocá un día para ver su resumen. El número es cuántas metas cumpliste.</p></div>
-    <p class="nota">Es una guía aproximada según lo que cargaste.</p>`;
+    <p class="nota">Es una guía aproximada según lo que cargaste.</p>
+    ${k !== claveFecha(new Date()) && k >= diaRelativo(claveFecha(new Date()), -30) ? `<button class="boton" id="editarDia" style="margin-top:12px">✏️ Cargar o corregir este día</button>` : ""}`;
   $("cerrarHoja").onclick = cerrarHoja;
   $("hoja").querySelectorAll("[data-dia]").forEach(b=>b.onclick = ()=>abrirResumen(b.dataset.dia));
+  const ed = $("editarDia"); if(ed) ed.onclick = ()=>{ cerrarHoja(); irADia(k); };
   abrirHoja();
 }
 // Tarjeta arriba de Hoy con el resumen de ayer (una vez por día)
 function tarjetaAyer(){
   const k = claveFecha(new Date(Date.now()-864e5)), r = resumenDia(k);
-  if(!r || r.vacio || leer("mds_resumen_visto", "") === k) return "";
+  if(leer("mds_resumen_visto", "") === k) return "";
+  const usoAntes = Object.keys(registro).some(x=>x < k);
+  if((!r || r.vacio) && usoAntes) return `<div class="tarjeta ayer"><div class="comida-t"><h3 style="font-size:16px">📋 Ayer no cargaste nada</h3>
+      <button class="link" id="cerrarAyer" style="color:var(--gris);padding:0" aria-label="Ocultar">✕</button></div>
+    <p class="nota" style="margin-top:4px">Si te acordás qué comiste, cargalo así el registro queda completo.</p>
+    <button class="boton chico" id="completarAyer" style="margin-top:8px">✏️ Cargar ayer</button><span id="verAyer"></span></div>`;
+  if(!r || r.vacio) return "";
+  const sinCargar = momentosDelDia().filter(m=>!((registro[k].comidas||{})[m]||[]).length);
   return `<div class="tarjeta ayer"><div class="comida-t"><h3 style="font-size:16px">📋 Así te fue ayer</h3>
       <button class="link" id="cerrarAyer" style="color:var(--gris);padding:0" aria-label="Ocultar">✕</button></div>
     <div style="margin-top:6px;font-weight:700">${TITULO_NIVEL[r.nivel]} <span class="nota">${r.puntos} de ${r.total} metas</span></div>
-    ${r.recos[0] ? `<div class="fb mejorar">💡 ${r.recos[0]}</div>` : ""}
+    ${sinCargar.length ? `<div class="fb mejorar">📝 Te quedó sin cargar: ${sinCargar.map(m=>MOMENTOS[m].n.toLowerCase()).join(", ")}.</div>
+      <button class="boton chico" id="completarAyer" style="margin-top:8px">✏️ Completar ayer</button>`
+      : (r.recos[0] ? `<div class="fb mejorar">💡 ${r.recos[0]}</div>` : "")}
     <button class="link" id="verAyer">Ver resumen completo →</button></div>`;
 }
 
@@ -1199,6 +1243,7 @@ function pintarManana(){
 }
 let vistaDia = "hoy";
 function mostrarDia(cual){
+  if(cual === "manana") fechaVista = null;
   vistaDia = cual;
   $("segDia").querySelectorAll("button").forEach(b=>b.classList.toggle("activo", b.dataset.v===cual));
   $("bloqueHoy").classList.toggle("oculto", cual!=="hoy");
@@ -1342,7 +1387,7 @@ function pintarArmar(){
 
   $("hoja").innerHTML = `
     <div class="hoja-t"><div><h3>${MOMENTOS[m].ic} ${armando.comi ? `¿Qué comiste ${fraseMomento(m)}?` : "Armar "+MOMENTOS[m].n.toLowerCase()}</h3>
-      <div class="nota" style="margin-top:2px">Ideal ≈ ${fmtN(meta.kcal)} kcal · ${meta.prot} g proteína</div></div>
+      <div class="nota" style="margin-top:2px">${esPasado() ? `📅 ${nombreLargo(claveVista())} · ` : ""}Ideal ≈ ${fmtN(meta.kcal)} kcal · ${meta.prot} g proteína</div></div>
       <button class="cerrar" id="cerrarHoja" aria-label="Cerrar">✕</button></div>
 
     <div class="tarjeta" style="margin-top:12px">
