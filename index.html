@@ -213,6 +213,17 @@
   .bf-txt small{font-size:12px;color:var(--gris)}
   .barra-fecha.pasado{border-color:#f3d5a8;background:var(--naranja-claro)}
   .barra-fecha.pasado small{color:#8a4b12}
+  .cant-tit{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding-bottom:4px}
+  .cant-tit span{font-size:12px;color:var(--gris)}
+  .sel-cant{display:block}
+  .sel-fila{display:flex;align-items:center;gap:10px}
+  .sel-fila .n{flex:1}
+  .cant-rapida{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .cant-rapida button{min-width:40px;height:32px;padding:0 8px;border-radius:16px;border:1px solid var(--borde);background:#fff;font-size:14px;font-weight:700;color:var(--texto)}
+  .cant-rapida button.activo{background:var(--verde);border-color:var(--verde);color:#fff}
+  .cant-rapida button.quitar{margin-left:auto;border:none;background:transparent;font-size:16px}
+  .estado.salto{background:#eceae4;color:var(--gris)}
+  .comida.salteada .txt small{font-style:italic}
   /* Barra inferior */
   nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--borde);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:10}
   nav button{flex:1;border:none;background:none;padding:10px 0 12px;font-size:12px;color:var(--gris)}
@@ -427,6 +438,7 @@ const CATEGORIAS = {
   prot:{nombre:"Carnes, huevos y legumbres", ic:"🍗"},
   lac:{nombre:"Lácteos", ic:"🥛"},
   carb:{nombre:"Panes, cereales y papas", ic:"🍞"},
+  hecho:{nombre:"Sándwiches, pizza, empanadas", ic:"🥪"},
   fruta:{nombre:"Frutas", ic:"🍎"},
   verd:{nombre:"Verduras", ic:"🥦"},
   extra:{nombre:"Extras", ic:"🥜"}
@@ -465,6 +477,22 @@ const ALIMENTOS_BASE = [
   {id:"polenta",n:"Polenta",cat:"carb",p:"1 taza cocida",kcal:150,prot:3},
   {id:"masa_tarta",n:"Masa de tarta",cat:"carb",p:"1 porción (1/6 tapa)",kcal:150,prot:3,t:["tacc"]},
 
+  // Comidas hechas: g = grupos del plato que cubren (para la guía del plato)
+  {id:"sand_jyq",n:"Sándwich de jamón y queso",cat:"hecho",p:"1 unidad",kcal:330,prot:18,g:["prot","carb"],t:["carne","tacc","lacteo"]},
+  {id:"sand_mila",n:"Sándwich de milanesa",cat:"hecho",p:"1 unidad",kcal:600,prot:32,g:["prot","carb"],t:["carne","tacc"]},
+  {id:"sand_pollo",n:"Sándwich de pollo",cat:"hecho",p:"1 unidad",kcal:420,prot:30,g:["prot","carb"],t:["carne","tacc"]},
+  {id:"sand_miga",n:"Sándwich de miga",cat:"hecho",p:"1 unidad",kcal:110,prot:5,g:["prot","carb"],t:["carne","tacc","lacteo"]},
+  {id:"tostado",n:"Tostado de jamón y queso",cat:"hecho",p:"1 unidad",kcal:300,prot:15,g:["prot","carb"],t:["carne","tacc","lacteo"]},
+  {id:"hamburguesa",n:"Hamburguesa con pan",cat:"hecho",p:"1 unidad",kcal:450,prot:24,g:["prot","carb"],t:["carne","tacc"]},
+  {id:"choripan",n:"Choripán",cat:"hecho",p:"1 unidad",kcal:450,prot:17,g:["prot","carb"],t:["carne","tacc"]},
+  {id:"pancho",n:"Pancho",cat:"hecho",p:"1 unidad",kcal:280,prot:10,g:["carb"],t:["carne","tacc"]},
+  {id:"pizza",n:"Pizza de muzzarella",cat:"hecho",p:"1 porción",kcal:270,prot:11,g:["carb","lac"],t:["tacc","lacteo"]},
+  {id:"empanada",n:"Empanada de carne",cat:"hecho",p:"1 unidad",kcal:260,prot:11,g:["prot","carb"],t:["carne","tacc"]},
+  {id:"empanada_jyq",n:"Empanada de jamón y queso",cat:"hecho",p:"1 unidad",kcal:250,prot:10,g:["prot","carb"],t:["carne","tacc","lacteo"]},
+  {id:"tarta_verd",n:"Tarta de verdura",cat:"hecho",p:"1 porción",kcal:300,prot:10,g:["verd","carb"],t:["tacc","lacteo"]},
+  {id:"pastas",n:"Ravioles o ñoquis con salsa",cat:"hecho",p:"1 plato",kcal:450,prot:15,g:["carb"],t:["tacc"]},
+  {id:"medialuna",n:"Medialuna o factura",cat:"carb",p:"1 unidad",kcal:180,prot:3,t:["tacc","lacteo"]},
+
   {id:"banana",n:"Banana",cat:"fruta",p:"1 unidad",kcal:105,prot:1},
   {id:"manzana",n:"Manzana",cat:"fruta",p:"1 unidad",kcal:80,prot:0},
   {id:"naranja",n:"Naranja",cat:"fruta",p:"1 unidad",kcal:65,prot:1},
@@ -491,7 +519,7 @@ const ALIMENTOS_BASE = [
   {id:"miel",n:"Miel o mermelada",cat:"extra",p:"1 cucharada",kcal:60,prot:0}
 ];
 // Promedios para alimentos cargados sin datos
-const PROMEDIO_CAT = {prot:{kcal:220,prot:22},lac:{kcal:100,prot:6},carb:{kcal:160,prot:4},fruta:{kcal:75,prot:1},verd:{kcal:40,prot:2},extra:{kcal:100,prot:2}};
+const PROMEDIO_CAT = {hecho:{kcal:350,prot:15},prot:{kcal:220,prot:22},lac:{kcal:100,prot:6},carb:{kcal:160,prot:4},fruta:{kcal:75,prot:1},verd:{kcal:40,prot:2},extra:{kcal:100,prot:2}};
 
 /* =================================================================
    2. VIANDAS IDEALES
@@ -600,7 +628,11 @@ async function subirPerfil(){
   try{ await api("guardarPerfil", perfil); }catch(e){}
 }
 let temporizador = null;
+const NO_COMI = {desayuno:["No desayuné","No desayunaste"], almuerzo:["No almorcé","No almorzaste"], merienda:["No merendé","No merendaste"], cena:["No cené","No cenaste"]};
+const saltada = (d, m) => !!d && (d.salteadas||[]).includes(m) && !((d.comidas||{})[m]||[]).length;
 function guardarRegistro(fecha){
+  const dd = registro[fecha];   // si cargaste algo en una comida salteada, deja de estar salteada
+  if(dd && dd.salteadas){ dd.salteadas = dd.salteadas.filter(m=>!((dd.comidas||{})[m]||[]).length); if(!dd.salteadas.length) delete dd.salteadas; }
   guardar("mds_registro", registro);
   if(!pendientes.includes(fecha)){ pendientes.push(fecha); guardar("mds_pendientes", pendientes); }
   clearTimeout(temporizador); temporizador = setTimeout(sincronizar, 1200);
@@ -664,7 +696,7 @@ function objetivoDe(momento){
 function totales(items){
   let kcal=0, prot=0, fruta=0, verd=0;
   (items||[]).forEach(([id,c])=>{ const a = alimento(id); if(!a) return;
-    kcal += a.kcal*c; prot += a.prot*c; if(a.cat==="fruta") fruta += c; if(a.cat==="verd") verd += c; });
+    kcal += a.kcal*c; prot += a.prot*c; if(a.cat==="fruta") fruta += c; if(a.cat==="verd") verd += c; else if((a.g||[]).includes("verd")) verd += c*0.5; });
   return {kcal, prot, fruta, verd};
 }
 // Consejos para que la comida quede equilibrada
@@ -950,7 +982,7 @@ function pintarHoy(){
   const ayer = registro[diaRelativo(k, -1)];
   $("comidasHoy").innerHTML = "";
   const yaSugeridas = [];
-  if(abiertasDia !== k){ abiertasDia = k; abiertas = new Set(pasado ? momentosDelDia().filter(m=>!(d.comidas[m]||[]).length) : [comidaQueToca(d)].filter(Boolean)); }
+  if(abiertasDia !== k){ abiertasDia = k; abiertas = new Set(pasado ? momentosDelDia().filter(m=>!(d.comidas[m]||[]).length && !saltada(d,m)) : [comidaQueToca(d)].filter(Boolean)); }
   $("avisoAyer").innerHTML = pasado ? "" : tarjetaAyer();
   const ca = $("completarAyer"); if(ca) ca.onclick = ()=>irADia(diaRelativo(hoyK, -1));
   if($("verAyer")){ const ka = claveFecha(new Date(Date.now()-864e5));
@@ -962,15 +994,16 @@ function pintarHoy(){
     const deAyer = ayer && !Array.isArray(ayer.comidas) && ayer.comidas && ayer.comidas[m];
     const card = document.createElement("div");
     const plan = d.plan && d.plan[m];
-    const sug = (items.length || pasado) ? null : plan
+    const salto = saltada(d, m);
+    const sug = (items.length || pasado || salto) ? null : plan
       ? {v: VIANDAS.find(x=>x.id===plan.vid) || {id:"plan", t:plan.t}, items: plan.items, cambios:[], pistas:[], falta:[], total:1, plan:true}
       : sugerencia(m, d, yaSugeridas, {llevar: llevo().includes(m)});
     if(sug) yaSugeridas.push(sug.v.id);
     const cargada = items.length > 0, abierta = abiertas.has(m);
     const nombresItems = items.map(([id])=>{ const a = alimento(id); return a ? a.n.split(" (")[0].toLowerCase() : ""; }).filter(Boolean).join(", ");
-    const linea = cargada ? nombresItems : (sug ? (sug.plan ? "Planeado: " : "Sugerencia: ") + sug.v.t : "Sin cargar");
-    const estado = cargada ? (c.ok ? `<span class="estado ok">✓ Bien</span>` : `<span class="estado mejorar">💡 Mejorable</span>`) : `<span class="estado">${pasado ? "Sin cargar" : "Pendiente"}</span>`;
-    card.className = `comida ${abierta?"abierta":""} ${cargada?"cargada":""}`;
+    const linea = cargada ? nombresItems : salto ? NO_COMI[m][1] : (sug ? (sug.plan ? "Planeado: " : "Sugerencia: ") + sug.v.t : "Sin cargar");
+    const estado = cargada ? (c.ok ? `<span class="estado ok">✓ Bien</span>` : `<span class="estado mejorar">💡 Mejorable</span>`) : salto ? `<span class="estado salto">⏭ Salteada</span>` : `<span class="estado">${pasado ? "Sin cargar" : "Pendiente"}</span>`;
+    card.className = `comida ${abierta?"abierta":""} ${cargada?"cargada":""} ${salto?"salteada":""}`;
     card.innerHTML = `<button class="comida-cab" data-a="toggle" aria-expanded="${abierta}">
         <span class="ic">${MOMENTOS[m].ic}</span>
         <span class="txt"><b>${MOMENTOS[m].n}</b><small>${esc(linea)}</small></span>
@@ -981,6 +1014,8 @@ function pintarHoy(){
         <div class="fb ${c.ok?"ok":"mejorar"}">${c.txt}</div>
         <div class="nota" style="margin-top:6px">≈ ${fmtN(tt.kcal)} kcal · ${fmtN(tt.prot)} g proteína (ideal ≈ ${fmtN(meta.kcal)} · ${meta.prot} g)</div>
         <div class="pastillas"><button data-a="otra">✏️ Cambiar lo que comí</button><button data-a="foto">📷 Foto</button></div>`
+      : salto ? `<p class="nota" style="margin:0">Marcaste que ${NO_COMI[m][1].toLowerCase()}. Queda registrado así en el resumen.</p>
+        <div class="fila-botones"><button class="boton chico sec" data-a="desaltar">↩ Deshacer</button><button class="boton chico" data-a="otra">✏️ Sí comí algo</button></div>`
       : `${sug ? `<div class="sugerencia">
           <div class="sug-t">${sug.plan ? "📌 Lo que planeaste" : "💡 Qué comer"}: <b>${esc(sug.v.t)}</b></div>
           <div class="items" style="margin-top:4px">${sug.items.map(([id,q])=>{const a=alimento(id); return a?`• ${esc(a.n)} <span class="tot">× ${fmtPorcion(q,a)}</span>`:""}).join("<br>")}</div>
@@ -998,12 +1033,15 @@ function pintarHoy(){
           ${pasado ? "" : `<button data-a="foto">📷 Foto</button>
           ${sug && sug.v.pasos ? `<button data-a="verSug">📖 Receta</button>` : ""}
           <button data-a="vianda">🥗 Ideas</button>`}
+          <button data-a="saltar">⏭ ${NO_COMI[m][0]}</button>
         </div>`}
       </div>`;
     const on = (a, fn)=>card.querySelectorAll(`[data-a="${a}"]`).forEach(b=>b.onclick = fn);
     on("toggle", ()=>{ abiertas.has(m) ? abiertas.delete(m) : abiertas.add(m); card.classList.toggle("abierta"); card.querySelector(".comida-cab").setAttribute("aria-expanded", abiertas.has(m)); });
     on("otra", ()=>abrirArmar(m, null, {comi:true}));
     on("foto", ()=>pedirFoto(m));
+    on("saltar", ()=>{ d.salteadas = (d.salteadas||[]).filter(x=>x!==m).concat(m); abiertas.delete(m); guardarRegistro(k); pintarHoy(); });
+    on("desaltar", ()=>{ d.salteadas = (d.salteadas||[]).filter(x=>x!==m); abiertas.add(m); guardarRegistro(k); pintarHoy(); });
     on("vianda", ()=>{ filtroViandas = m; mostrar("viandas"); });
     on("comi", ()=>{ d.comidas[m] = JSON.parse(JSON.stringify(sug.items)); guardarRegistro(k); pintarHoy(); });
     on("verSug", ()=>abrirVianda(sug.v.id));
@@ -1027,8 +1065,9 @@ function resumenDia(k){
   const comidas = momentosDelDia(), cargadas = comidas.filter(m=>(d.comidas[m]||[]).length);
   const t = {kcal:0,prot:0,fruta:0,verd:0};
   momentosConComida(d).forEach(m=>{ const x = totales(d.comidas[m]); for(const c in t) t[c]+=x[c]; });
-  if(!cargadas.length && !d.agua) return {vacio:true, k, fecha};
-  const completo = cargadas.length === comidas.length;
+  const salteadas = comidas.filter(m=>saltada(d, m));
+  if(!cargadas.length && !d.agua && !salteadas.length) return {vacio:true, k, fecha};
+  const completo = cargadas.length + salteadas.length === comidas.length;
   const bien = [], falta = [], recos = [];
   const tengo = cats => disponibles().filter(a=>cats.includes(a.cat) && !(perfil.noMeGusta||[]).includes(a.id));
   const nombres = xs => xs.slice(0,2).map(a=>a.n.toLowerCase()).join(" o ");
@@ -1061,10 +1100,16 @@ function resumenDia(k){
       const pesada = comidas.map(m=>({m, k:totales(d.comidas[m]).kcal})).sort((a,b)=>b.k-a.k)[0];
       recos.push([1, `Achicá un poco ${pesada.m==="cena"?"la":"el"} ${MOMENTOS[pesada.m].n.toLowerCase()}, que fue la comida más pesada.`]); }
   } else {
-    const sin = comidas.filter(m=>!cargadas.includes(m)).map(m=>MOMENTOS[m].n.toLowerCase());
+    const sin = comidas.filter(m=>!cargadas.includes(m) && !salteadas.includes(m)).map(m=>MOMENTOS[m].n.toLowerCase());
     falta.push(`📝 Sin cargar: ${sin.join(", ")}. Sin eso no puedo calcular bien calorías y proteína.`);
   }
-  if(cargadas.length === comidas.length) bien.push("✅ Cargaste todas tus comidas.");
+  if(salteadas.length){
+    falta.push(`⏭ Salteaste: ${salteadas.map(m=>MOMENTOS[m].n.toLowerCase()).join(", ")}.`);
+    recos.push([salteadas.includes("desayuno") ? 0 : 2, salteadas.includes("desayuno")
+      ? "Si a la mañana no te entra nada o no tenés tiempo, probá algo chico: un yogur, una fruta o un mate con algo. También podés llevarlo para media mañana."
+      : "Tratá de no saltear comidas: dejá algo armado o a mano (una vianda, fruta, un sándwich) para cuando no te da el tiempo."]);
+  }
+  if(completo) bien.push(salteadas.length ? "✅ Registraste todo el día." : "✅ Cargaste todas tus comidas.");
   const total = completo ? 6 : 4, puntos = bien.length;
   const nivel = puntos/total >= 0.8 ? "gran" : puntos/total >= 0.5 ? "bueno" : "flojo";
   return {k, fecha, bien, falta, recos: recos.sort((a,b)=>a[0]-b[0]).slice(0,3).map(x=>x[1]), puntos, total, nivel, completo};
@@ -1117,7 +1162,7 @@ function tarjetaAyer(){
     <p class="nota" style="margin-top:4px">Si te acordás qué comiste, cargalo así el registro queda completo.</p>
     <button class="boton chico" id="completarAyer" style="margin-top:8px">✏️ Cargar ayer</button><span id="verAyer"></span></div>`;
   if(!r || r.vacio) return "";
-  const sinCargar = momentosDelDia().filter(m=>!((registro[k].comidas||{})[m]||[]).length);
+  const sinCargar = momentosDelDia().filter(m=>!((registro[k].comidas||{})[m]||[]).length && !saltada(registro[k], m));
   return `<div class="tarjeta ayer"><div class="comida-t"><h3 style="font-size:16px">📋 Así te fue ayer</h3>
       <button class="link" id="cerrarAyer" style="color:var(--gris);padding:0" aria-label="Ocultar">✕</button></div>
     <div style="margin-top:6px;font-weight:700">${TITULO_NIVEL[r.nivel]} <span class="nota">${r.puntos} de ${r.total} metas</span></div>
@@ -1256,7 +1301,7 @@ let abiertas = new Set(), abiertasDia = "";
 function comidaQueToca(d){
   const h = new Date().getHours(), ms = momentosDelDia();
   const porHora = h < 11 ? "desayuno" : h < 15 ? "almuerzo" : (h < 19 && ms.includes("merienda")) ? "merienda" : "cena";
-  for(let i = ms.indexOf(porHora); i < ms.length; i++) if(!(d.comidas[ms[i]]||[]).length) return ms[i];
+  for(let i = ms.indexOf(porHora); i < ms.length; i++) if(!(d.comidas[ms[i]]||[]).length && !saltada(d, ms[i])) return ms[i];
   return null;
 }
 function tarjetaColacion(m, d, k){
@@ -1303,8 +1348,11 @@ function sugerencia(m, d, excluir, opciones){
   const x = lista[((d.sug && d.sug[m]) || 0) % lista.length];
   return Object.assign({total:lista.length}, x);
 }
-const fmtQ = q => (+q.toFixed(1)).toLocaleString("es-AR");
+const fmtQ = q => { const e = Math.floor(q), r = +(q - e).toFixed(2);
+  if(r === 0.5) return (e ? e : "") + "½"; if(r === 0.25) return (e ? e : "") + "¼"; if(r === 0.75) return (e ? e : "") + "¾";
+  return (+q.toFixed(1)).toLocaleString("es-AR"); };
 const fmtPorcion = (q,a)=>`${fmtQ(q)} (${a.p})`;
+const CANTIDADES = [0.5, 1, 1.5, 2, 3, 4];
 // Busca un alimento también entre los detectados por foto en un día dado
 const alimentoDe = (id, dia) => todosLosAlimentos().find(a=>a.id===id) || ((dia||{}).fotoAl||{})[id];
 // Copia las definiciones de alimentos "por foto" que usan esos items al día destino
@@ -1315,7 +1363,7 @@ function copiarDefs(items, defs, destino){
 /* Guía visual del plato: ½ verdura, ¼ proteína, ¼ hidratos (o fruta + proteína + cereal en desayuno/merienda) */
 function guiaPlato(items, m){
   if(esColacion(m)) return "";
-  const cuenta = cats => (items||[]).reduce((s,[id,q])=>{ const a = alimento(id); return s + (a && cats.includes(a.cat) ? q : 0); }, 0);
+  const cuenta = cats => (items||[]).reduce((s,[id,q])=>{ const a = alimento(id); return s + (a && (cats.includes(a.cat) || (a.g||[]).some(x=>cats.includes(x))) ? q : 0); }, 0);
   const principal = m==="almuerzo" || m==="cena";
   const grupos = principal
     ? [["🥦","Verdura","medio plato",["verd"],1],["🍗","Proteína","un cuarto",["prot","lac"],0.5],["🍚","Hidratos","un cuarto",["carb"],0.5]]
@@ -1345,7 +1393,9 @@ function pintarArmar(){
   const q = quitarTildes(armando.busqueda.trim());
   const elegidos = armando.items.map(([id])=>id);
   const todos = todosLosAlimentos().filter(permitido);
-  const chip = a => `<button class="chip-al ${elegidos.includes(a.id)?"activo":""} ${a.mio?"mio":""}" data-al="${a.id}">${elegidos.includes(a.id)?"✓ ":""}${esc(a.n)}</button>`;
+  const cantDe = id => (armando.items.find(x=>x[0]===id)||[])[1];
+  const chip = a => { const q = cantDe(a.id);
+    return `<button class="chip-al ${q?"activo":""} ${a.mio?"mio":""}" data-al="${a.id}">${q?"✓ ":""}${esc(a.n)}${q && q!==1 ? ` ×${fmtQ(q)}` : ""}</button>`; };
   const ideas = armando.comi ? [] : viandasPermitidas().filter(v=>v.m.includes(m)).map(v=>({v, falta:faltantes(v)})).sort((a,b)=>a.falta.length-b.falta.length).slice(0,3);
   const favs = (perfil.favoritas||[]).filter(f=>f.m===m);
 
@@ -1356,7 +1406,7 @@ function pintarArmar(){
       <div style="font-weight:700;font-size:16px">＋ Alimento nuevo</div>
       <label for="nNombre">Nombre</label><input type="text" id="nNombre" value="${esc(armando.busqueda.trim())}" placeholder="Ej: Empanada de carne">
       <label>¿Qué tipo de alimento es?</label>
-      <div class="opciones tipos" id="nCat">${Object.keys(CATEGORIAS).map(c=>`<button data-v="${c}">${CATEGORIAS[c].ic} ${({prot:"Carne / huevo",lac:"Lácteo",carb:"Pan / cereal",fruta:"Fruta",verd:"Verdura",extra:"Otro"})[c]}</button>`).join("")}</div>
+      <div class="opciones tipos" id="nCat">${Object.keys(CATEGORIAS).map(c=>`<button data-v="${c}">${CATEGORIAS[c].ic} ${({prot:"Carne / huevo",lac:"Lácteo",carb:"Pan / cereal",hecho:"Sándwich / plato",fruta:"Fruta",verd:"Verdura",extra:"Otro"})[c]}</button>`).join("")}</div>
       <label for="nPorcion">Porción</label><input type="text" id="nPorcion" placeholder="Ej: 1 unidad, 1 plato, 1 taza">
       <div class="dos">
         <div><label for="nKcal">Calorías</label><input type="text" inputmode="numeric" id="nKcal" placeholder="Opcional"></div>
@@ -1391,9 +1441,10 @@ function pintarArmar(){
       <button class="cerrar" id="cerrarHoja" aria-label="Cerrar">✕</button></div>
 
     <div class="tarjeta" style="margin-top:12px">
-      ${armando.items.length ? armando.items.map(([id,cant],i)=>{ const a = alimento(id); if(!a) return "";
-        return `<div class="sel"><div class="n">${esc(a.n)}<small>${esc(a.p)} · ${fmtN(a.kcal*cant)} kcal</small></div>
-          <div class="stepper"><button data-i="${i}" data-d="-0.5" aria-label="Menos">−</button><b>${fmtQ(cant)}</b><button data-i="${i}" data-d="0.5" aria-label="Más">+</button></div></div>`; }).join("")
+      ${armando.items.length ? `<div class="cant-tit"><b>${armando.comi ? "Lo que comiste" : "En el plato"}</b><span>Tocá cuánto de cada cosa</span></div>` + armando.items.map(([id,cant],i)=>{ const a = alimento(id); if(!a) return "";
+        return `<div class="sel sel-cant"><div class="sel-fila"><div class="n">${esc(a.n)}<small>${fmtQ(cant)} × ${esc(a.p)} · ≈ ${fmtN(a.kcal*cant)} kcal</small></div>
+          <div class="stepper"><button data-i="${i}" data-d="-0.5" aria-label="Menos">−</button><b>${fmtQ(cant)}</b><button data-i="${i}" data-d="0.5" aria-label="Más">+</button></div></div>
+          <div class="cant-rapida">${CANTIDADES.map(v=>`<button data-i="${i}" data-v="${v}" class="${cant===v?"activo":""}">${fmtQ(v)}</button>`).join("")}<button class="quitar" data-quitar="${i}" aria-label="Quitar">🗑</button></div></div>`; }).join("")
         + guiaPlato(armando.items, m)
         + `<div class="fb ${c.ok?"ok":"mejorar"}">${c.txt}</div>
            <div class="fila-chica"><span class="nota" style="margin:0">≈ ${fmtN(t.kcal)} kcal · ${fmtN(t.prot)} g prot.</span><button class="link" id="guardarFav">⭐ Guardar como favorita</button></div>`
@@ -1414,6 +1465,8 @@ function pintarArmar(){
 
   const repintar = ()=>{ const y = $("hoja").scrollTop; pintarArmar(); $("hoja").scrollTop = y; };
   $("cerrarHoja").onclick = cerrarHoja;
+  $("hoja").querySelectorAll(".cant-rapida [data-v]").forEach(b=>b.onclick = ()=>{ armando.items[+b.dataset.i][1] = +b.dataset.v; repintar(); });
+  $("hoja").querySelectorAll("[data-quitar]").forEach(b=>b.onclick = ()=>{ armando.items.splice(+b.dataset.quitar,1); repintar(); });
   $("hoja").querySelectorAll(".stepper button").forEach(b=>b.onclick = ()=>{
     const i = +b.dataset.i, nuevo = +(armando.items[i][1] + +b.dataset.d).toFixed(1);
     if(nuevo<=0) armando.items.splice(i,1); else armando.items[i][1] = nuevo;
@@ -1456,6 +1509,7 @@ function pintarArmar(){
       const kcal = num("nKcal",0,3000), prot = num("nProt",0,200);
       const a = {id:"mio_"+Date.now(), n:n.slice(0,60), cat, p:$("nPorcion").value.trim().slice(0,30) || "1 porción",
                  kcal: kcal ?? PROMEDIO_CAT[cat].kcal, prot: prot ?? PROMEDIO_CAT[cat].prot, mio:true};
+      if(cat === "hecho") a.g = ["prot","carb"];
       perfil.misAlimentos = (perfil.misAlimentos||[]).concat(a); subirPerfil();
       armando.items.push([a.id, 1]); armando.nuevo = false; armando.busqueda = "";
       pintarArmar(); $("hoja").scrollTop = 0;
@@ -1578,7 +1632,7 @@ function pintarTengo(){
   // Abajo: categorías plegables para agregar
   const marcados = modoCompra ? compras : disp;
   const lista = todosLosAlimentos().filter(permitido).filter(a=>!q || a.n.toLowerCase().includes(q));
-  const cats = Object.keys(CATEGORIAS).map(cat=>{ const xs = lista.filter(a=>a.cat===cat); if(!xs.length) return "";
+  const cats = Object.keys(CATEGORIAS).filter(c=>c!=="hecho").map(cat=>{ const xs = lista.filter(a=>a.cat===cat); if(!xs.length) return "";
     const n = xs.filter(a=>marcados.includes(a.id)).length, abierta = q || catsAbiertas.has(cat);
     return `<details class="acordeon" data-cat="${cat}" ${abierta?"open":""}>
       <summary><span>${CATEGORIAS[cat].ic} ${CATEGORIAS[cat].nombre}</span><span class="cuenta ${n?"si":""}">${n} de ${xs.length}</span></summary>
