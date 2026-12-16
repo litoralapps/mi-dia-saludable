@@ -4,7 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mi Día Saludable</title>
-<meta name="theme-color" content="#2f7d4f">
+<meta name="theme-color" content="#16744b">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mi Día">
 <link rel="manifest" href="manifest.json">
@@ -14,10 +16,12 @@
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
   :root{
-    --verde:#2f7d4f; --verde-osc:#256641; --verde-claro:#e3f1e7; --verde-medio:#8fd19e;
-    --crema:#f4f1e8; --tarjeta:#fff; --texto:#1f2a24; --gris:#6b756f; --borde:#e2ded2;
-    --naranja:#e8893a; --naranja-claro:#fff3e6; --rojo:#c8553d; --azul:#2b6a9c; --azul-claro:#e3eef8;
-    --radio:16px;
+    --verde:#1d8a59; --verde-osc:#136341; --verde-claro:#e5f4ec; --verde-medio:#a9dcc0;
+    --crema:#f3f4ef; --tarjeta:#fff; --texto:#15221b; --gris:#6a756e; --borde:#e6e8e1;
+    --naranja:#ef8a3c; --naranja-claro:#fff3e7; --rojo:#d1543d; --azul:#2c74b3; --azul-claro:#e7f1fb;
+    --radio:20px; --sombra:0 1px 2px rgba(18,40,28,.05),0 6px 20px rgba(18,40,28,.06);
+    --sombra-alta:0 2px 4px rgba(18,40,28,.06),0 12px 32px rgba(18,40,28,.12);
+    --fuente:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--crema);color:var(--texto);min-height:100vh}
@@ -224,6 +228,18 @@
   .cant-rapida button.quitar{margin-left:auto;border:none;background:transparent;font-size:16px}
   .estado.salto{background:#eceae4;color:var(--gris)}
   .comida.salteada .txt small{font-style:italic}
+  .como-vas{background:linear-gradient(180deg,#f3faf6,#ecf7f1);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+  .cv-t{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--verde-osc);margin-bottom:6px}
+  .cv-l{font-size:14px;line-height:1.4;padding:4px 0}
+  .cv-l.pend{color:#8a4b12}
+  .cv-l.ok{color:var(--verde-osc);font-weight:600}
+  .fb.plan{background:var(--azul-claro);color:#245f91}
+  .colacion-linea.objetivo{padding:8px 0 8px 14px}
+  .obj-t{font-size:13px;line-height:1.4;color:#8a4b12}
+  .obj-ideas{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .obj-ideas button{border:1.5px solid var(--verde-medio);background:#fff;color:var(--verde-osc);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700}
+  .obj-ideas button.otra{border-style:dashed;color:var(--gris);border-color:var(--borde)}
+  .col-tip.ok{color:var(--verde-osc);font-weight:600}
   /* Barra inferior */
   nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--borde);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:10}
   nav button{flex:1;border:none;background:none;padding:10px 0 12px;font-size:12px;color:var(--gris)}
@@ -240,6 +256,127 @@
   .cerrar{flex:none;border:none;background:#fff;width:36px;height:36px;border-radius:50%;font-size:18px}
   .hoja h4{font-size:15px;margin:18px 2px 8px;color:var(--verde)}
   .pie-hoja{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));background:var(--crema);padding:12px 0 4px;margin-top:8px}
+
+  /* =========================================================
+     CAPA DE DISEÑO (v2): tipografía, sombras, color y detalle
+     ========================================================= */
+  body{font-family:var(--fuente);background:var(--crema);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1;letter-spacing:-.005em}
+  h1,h2,h3,h4,b,strong{letter-spacing:-.015em}
+
+  /* Encabezado con degradé y detalle */
+  header{position:relative;overflow:hidden;background:linear-gradient(140deg,#1c9a63 0%,#16744b 55%,#0f5a3a 100%);
+    padding:calc(22px + env(safe-area-inset-top)) 22px 30px;border-radius:0 0 30px 30px;box-shadow:0 10px 30px rgba(19,99,65,.18)}
+  header::before,header::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+  header::before{width:220px;height:220px;right:-70px;top:-90px;background:radial-gradient(circle,rgba(255,255,255,.18),rgba(255,255,255,0) 70%)}
+  header::after{width:140px;height:140px;right:40px;bottom:-80px;background:radial-gradient(circle,rgba(180,240,200,.22),rgba(255,255,255,0) 70%)}
+  header>*{position:relative;z-index:1}
+  header .sub{font-size:13px;font-weight:600;opacity:.85}
+  header h1{font-size:28px;font-weight:800;margin-top:6px}
+  header .chip{margin-top:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);padding:6px 13px;font-size:13px;font-weight:600;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  main{padding:18px 16px}
+  #app main{padding-top:20px}
+
+  h2{font-size:19px;font-weight:800;margin:26px 4px 12px}
+  h2 .ayuda{font-size:13px;margin-top:3px}
+
+  /* Tarjetas: sin bordes, con sombra suave */
+  .tarjeta,.comida,.acordeon,.barra-fecha{border:none;box-shadow:var(--sombra)}
+  .tarjeta{border-radius:var(--radio);padding:18px}
+  .tarjeta.ayer,.tarjeta.colacion,.manana-cab,.plan-comida.elegida,.nuevo-al{border:none;box-shadow:var(--sombra);background:#fff}
+  .tarjeta.ayer{background:linear-gradient(180deg,#fff, #fbfdfb);box-shadow:var(--sombra),inset 4px 0 0 var(--verde)}
+  .recos{border:none;background:var(--naranja-claro);box-shadow:none}
+
+  /* Botones */
+  .boton{border-radius:16px;font-weight:700;font-size:16px;padding:16px;background:linear-gradient(180deg,#22a066,#1a8455);
+    box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 6px 16px rgba(29,138,89,.28);transition:transform .12s,box-shadow .12s}
+  .boton:active{transform:scale(.98);box-shadow:0 2px 8px rgba(29,138,89,.25)}
+  .boton.sec{background:#fff;color:var(--verde-osc);border:1.5px solid var(--verde-medio);box-shadow:none}
+  .boton.chico{border-radius:13px;padding:11px 15px}
+  .link{color:var(--verde)}
+
+  /* Formularios */
+  input[type=text],input[type=search]{border:1.5px solid var(--borde);border-radius:14px;padding:13px 14px;transition:border-color .15s,box-shadow .15s}
+  input[type=text]:focus,input[type=search]:focus{outline:none;border-color:var(--verde);box-shadow:0 0 0 4px rgba(29,138,89,.12)}
+  label{font-weight:700}
+  .opciones button,.filtros button,.chip-al,.cant-rapida button{border:1.5px solid var(--borde);font-weight:600;transition:background .15s,border-color .15s,color .15s}
+  .opciones button{border-radius:14px}
+  .opciones button.activo,.filtros button.activo,.chip-al.activo,.cant-rapida button.activo{background:var(--verde);border-color:var(--verde);color:#fff;box-shadow:0 4px 12px rgba(29,138,89,.22)}
+  .chip-al{border-radius:999px;padding:9px 14px}
+  .cat-t{font-size:12px;letter-spacing:.07em;color:#8a948d}
+
+  /* Segmento Hoy / Mañana */
+  .segmento{background:#e7e9e2;border-radius:16px;padding:4px}
+  .segmento button{border-radius:12px;font-weight:700}
+  .segmento button.activo{box-shadow:0 2px 8px rgba(18,40,28,.10)}
+
+  /* Barra de fecha */
+  .barra-fecha{border-radius:18px;padding:6px}
+  .barra-fecha button{border-radius:13px;background:var(--crema)}
+  .barra-fecha.pasado{background:var(--naranja-claro);box-shadow:var(--sombra),inset 0 0 0 1.5px #f6d3aa}
+
+  /* Mini resumen: color por tipo */
+  .mini{gap:8px}
+  .mini div{border-radius:16px;padding:12px 6px;font-weight:600;font-size:12px}
+  .mini div b{font-size:20px;font-weight:800;margin-top:4px}
+  .mini .m-fruta{background:#fff0ee;color:#b44a3a}
+  .mini .m-verd{background:#ebf6ee;color:#2d7a4a}
+  .mini .m-agua{background:var(--azul-claro);color:#2c6ea6}
+  .mini div.ok{box-shadow:inset 0 0 0 2px currentColor}
+  .agua button{width:30px;height:30px;box-shadow:0 1px 4px rgba(18,40,28,.12);color:var(--azul)}
+  .barra{height:8px;background:#eceee8}
+  .barra i{background:linear-gradient(90deg,#33b577,#1d8a59)}
+  .barra.pasado i{background:linear-gradient(90deg,#f6a65d,#ef8a3c)}
+  details.numeros{border-top-color:#eef0ea}
+
+  /* Comidas */
+  .comida{border-radius:var(--radio);margin-bottom:12px;transition:box-shadow .2s}
+  .comida-cab{padding:14px 14px 14px 12px}
+  .comida-cab .ic{width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--crema)}
+  .comida.cargada .comida-cab .ic{background:var(--verde-claro)}
+  .comida.salteada .comida-cab .ic{background:#eeefe9;filter:grayscale(.6);opacity:.8}
+  .comida-cab .txt b{font-size:16px;font-weight:800}
+  .comida.abierta{border:none;box-shadow:var(--sombra-alta)}
+  .comida-cuerpo{border-top:1px solid #eef0ea;padding:4px 16px 16px}
+  .estado{border-radius:999px;padding:5px 10px;font-weight:700}
+  .chev{color:#a4aca6}
+  .pastillas button{background:#fff;border:1.5px solid var(--borde);border-radius:999px;padding:8px 13px;font-weight:700}
+  .sugerencia{background:linear-gradient(180deg,#eef8f2,#e5f4ec);border-radius:16px;padding:14px}
+  .fb{border-radius:14px;padding:10px 12px}
+  .plato div{border-radius:14px;border:1.5px dashed #dfe2da;background:#fafbf8}
+  .plato div.ok{border:1.5px solid var(--verde-medio)}
+  .colacion-linea{border-left-color:#c6e6d3}
+
+  /* Acordeones */
+  .acordeon{border-radius:16px}
+  .acordeon .cuenta{border-radius:999px}
+
+  /* Hoja que sube desde abajo */
+  .fondo{background:rgba(10,24,16,.45);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+  .fondo.abierto .hoja{animation:subir .28s cubic-bezier(.2,.8,.2,1)}
+  @keyframes subir{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+  .hoja{border-radius:28px 28px 0 0;padding-top:12px}
+  .hoja::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:#d5d8cf;margin:0 auto 14px}
+  .hoja-t h3{font-size:22px;font-weight:800}
+  .cerrar{box-shadow:var(--sombra);color:var(--gris)}
+  .buscador-armar,.pie-hoja{background:var(--crema)}
+
+  /* Barra inferior flotante */
+  nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:6px;border:none;border-radius:24px;
+    background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 30px rgba(18,40,28,.16);max-width:536px;margin:0 auto}
+  nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;border-radius:18px;font-size:11.5px;font-weight:600;color:#8a948d;transition:background .2s,color .2s}
+  nav button .i{width:23px;height:23px;margin:0;font-size:0}
+  nav button.activo{color:var(--verde-osc);background:var(--verde-claro);font-weight:800}
+  #app{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+
+  /* Ingreso y pasos */
+  .pasos span{height:6px;border-radius:4px}
+  #ingreso header{padding-bottom:44px}
+  #ingreso main{margin-top:-24px;position:relative;z-index:2}
+  .ob-pie{background:linear-gradient(rgba(243,244,239,0),var(--crema) 35%)}
+  .dato{border-radius:16px;background:#f6f7f3}
+  .dato .v{font-weight:800}
+  .vianda .t{font-weight:800}
+  .etq{border-radius:999px}
 </style>
 </head>
 <body>
@@ -418,10 +555,10 @@
   </main>
 
   <nav>
-    <button data-vista="hoy" class="activo"><span class="i">🍽️</span>Hoy</button>
-    <button data-vista="tengo"><span class="i">🧺</span>Tengo</button>
-    <button data-vista="viandas"><span class="i">🥗</span>Viandas</button>
-    <button data-vista="perfil"><span class="i">👤</span>Perfil</button>
+    <button data-vista="hoy" class="activo"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 4v3"/><path d="M8 21h8"/></svg><span>Hoy</span></button>
+    <button data-vista="tengo"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16l-1.5 10.5a2 2 0 0 1-2 1.5h-9a2 2 0 0 1-2-1.5z"/><path d="M8 9l3-5"/><path d="M16 9l-3-5"/><path d="M9 13v4M15 13v4"/></svg><span>Tengo</span></button>
+    <button data-vista="viandas"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M3 12h18"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg><span>Viandas</span></button>
+    <button data-vista="perfil"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Perfil</span></button>
   </nav>
 </section>
 
@@ -725,7 +862,56 @@ function consejos(items, momento){
   }
   return m.length ? {ok:false, txt:"💡 "+m.join(" ")} : {ok:true, txt:"✅ ¡Bien armada! Cerca de lo ideal para esta comida."};
 }
+/* ---- Compensar en la colación lo que le faltó a la comida anterior ---- */
+const AL_MOMENTO = {desayuno:"al desayuno", almuerzo:"al almuerzo", merienda:"a la merienda", cena:"a la cena"};
+const comidaAntesDe = col => ({mediamanana:"desayuno", mediatarde:"almuerzo"})[col];
+// Qué le faltó a una comida ya cargada (solo lo que una colación puede cubrir)
+function pendienteDe(d, m){
+  const items = ((d||{}).comidas||{})[m] || []; if(!items.length) return null;
+  const t = totales(items), meta = objetivoDe(m), p = {};
+  if(t.prot < meta.prot*0.7) p.prot = Math.min(20, Math.max(5, redondear(meta.prot*0.85 - t.prot, 5)));
+  if((m==="desayuno" || m==="merienda") && t.fruta < 1) p.fruta = 1;
+  if(t.kcal < meta.kcal*0.7) p.kcal = Math.min(250, Math.max(80, redondear(meta.kcal*0.85 - t.kcal, 10)));
+  return Object.keys(p).length ? p : null;
+}
+// ¿La colación siguiente completó lo que faltaba? (colItems: lo que se está armando, si no se pasa usa lo guardado)
+function estadoCompensacion(d, m, colItems){
+  const col = colacionDespuesDe(m), p = col && pendienteDe(d, m);
+  if(!p) return null;
+  const items = colItems || ((d.comidas||{})[col] || []);
+  const ms = momentosDelDia(), sig = ms[ms.indexOf(m)+1];
+  const paso = !!sig && (((d.comidas||{})[sig]||[]).length > 0 || saltada(d, sig));   // ya pasó el momento de la colación
+  if(!items.length) return {m, col, p, quedan:p, vacia:true, completo:false, paso};
+  const t = totales(items), q = {};
+  if(p.prot && t.prot < p.prot - 2) q.prot = Math.max(5, redondear(p.prot - t.prot, 5));
+  if(p.fruta && t.fruta < 1) q.fruta = 1;
+  if(p.kcal && !p.prot && t.kcal < p.kcal*0.6) q.kcal = redondear(p.kcal - t.kcal, 10);
+  return {m, col, p, quedan:q, vacia:false, completo:!Object.keys(q).length};
+}
+function textoFalta(p){
+  const x = [];
+  if(p.prot) x.push(`~${p.prot} g de proteína`);
+  if(p.fruta) x.push("una fruta");
+  if(p.kcal && !p.prot) x.push(`algo más de energía (~${p.kcal} kcal)`);
+  return x.join(" y ");
+}
+// Ideas rápidas para cubrir lo que falta, primero lo que tenés en casa
+function ideasPara(p){
+  const no = perfil.noMeGusta || [], tengo = perfil.disponibles || [];
+  const elegir = (ids, defecto) => { const ok = ids.map(alimento).filter(a=>a && permitido(a) && !no.includes(a.id));
+    const en = ok.filter(a=>tengo.includes(a.id)); return (en.length ? en : ok).slice(0, defecto); };
+  let xs = [];
+  if(p.prot) xs = xs.concat(elegir(["yogur","huevo","queso","atun","mani","leche","jamon"], 2).map(a=>[a.id, a.id==="huevo" && p.prot>=10 ? 2 : 1]));
+  if(p.fruta) xs = xs.concat(elegir(["banana","manzana","mandarina","naranja","pera"], 2).map(a=>[a.id, 1]));
+  if(p.kcal && !p.prot) xs = xs.concat(elegir(["mani","pan_int","banana","yogur"], 2).map(a=>[a.id, 1]));
+  const vistos = new Set(); return xs.filter(([id])=>!vistos.has(id) && vistos.add(id)).slice(0, 3);
+}
 function consejosColacion(items, momento){
+  const previa = comidaAntesDe(momento), comp = previa && estadoCompensacion(diaDeHoy().d, previa, items);
+  if(comp && !comp.vacia){
+    if(comp.completo) return {ok:true, comp:true, txt:`✅ ¡Completaste lo que le faltó ${AL_MOMENTO[previa]}!`};
+    return {ok:false, comp:true, txt:`💡 Sumaste algo, pero ${AL_MOMENTO[previa]} todavía le falta ${textoFalta(comp.quedan)}.`};
+  }
   const t = totales(items), m = [], ids = items.map(x=>x[0]);
   const siguiente = momento==="mediamanana" ? "el almuerzo" : "la cena";
   const buena = items.some(([id])=>{ const a = alimento(id); return a && (["fruta","lac","verd"].includes(a.cat) || ["huevo","mani","jamon","atun"].includes(id)); });
@@ -961,11 +1147,13 @@ function pintarHoy(){
   const entrenaEseDia = perfil.deporte && (perfil.dias||[]).includes(fechaDeClave(k).getDay());
   const aguaMeta = entrenaEseDia ? ideal.aguaEntreno : ideal.agua;
   const barra = (v,meta)=>`<div class="barra ${v>meta*1.1?"pasado":""}"><i style="width:${Math.min(100, v/meta*100)}%"></i></div>`;
+  const vas = comoVoy(d, k, t, ideal, aguaMeta, pasado);
   $("resumen").innerHTML = `
+    ${vas.length ? `<div class="como-vas"><div class="cv-t">📍 Cómo vas ${pasado ? "ese día" : "hoy"}</div>${vas.map(x=>`<div class="cv-l ${x[0]}">${x[1]}</div>`).join("")}</div>` : ""}
     <div class="mini" style="margin-top:0">
-      <div class="${t.fruta>=2?"ok":""}">🍎 Frutas<b>${fmtQ(t.fruta)} / 2</b></div>
-      <div class="${t.verd>=3?"ok":""}">🥦 Verduras<b>${fmtQ(t.verd)} / 3</b></div>
-      <div class="${d.agua>=aguaMeta?"ok":""}">💧 Agua de ${fmtL(aguaMeta)}
+      <div class="m-fruta ${t.fruta>=2?"ok":""}">🍎 Frutas<b>${fmtQ(t.fruta)} / 2</b></div>
+      <div class="m-verd ${t.verd>=3?"ok":""}">🥦 Verduras<b>${fmtQ(t.verd)} / 3</b></div>
+      <div class="m-agua ${d.agua>=aguaMeta?"ok":""}">💧 Agua de ${fmtL(aguaMeta)}
         <span class="agua"><button id="aguaMenos" aria-label="Menos agua">−</button><b>${fmtL(d.agua)}</b><button id="aguaMas" aria-label="Más agua">+</button></span></div>
     </div>
     <details class="numeros" ${leer("mds_ver_numeros",false)?"open":""}>
@@ -1012,6 +1200,12 @@ function pintarHoy(){
       ${cargada ? `<div class="items">${items.map(([id,q])=>{const a=alimento(id); return a?`• ${esc(a.n)} <span class="tot">× ${fmtPorcion(q,a)}</span>`:""}).join("<br>")}</div>
         ${guiaPlato(items, m)}
         <div class="fb ${c.ok?"ok":"mejorar"}">${c.txt}</div>
+        ${(()=>{ const e = estadoCompensacion(d, m); if(!e) return "";
+          const fr = MOMENTOS[e.col].frase;
+          return e.completo ? `<div class="fb ok">✅ Lo que faltó lo completaste ${fr}.</div>`
+            : e.vacia && e.paso ? ""
+            : e.vacia ? `<div class="fb plan">🕒 ¿No llegaste? Completalo ${fr}: ${textoFalta(e.p)}.</div>`
+            : `<div class="fb plan">🕒 ${fr.charAt(0).toUpperCase()+fr.slice(1)} sumaste algo; todavía falta ${textoFalta(e.quedan)}.</div>`; })()}
         <div class="nota" style="margin-top:6px">≈ ${fmtN(tt.kcal)} kcal · ${fmtN(tt.prot)} g proteína (ideal ≈ ${fmtN(meta.kcal)} · ${meta.prot} g)</div>
         <div class="pastillas"><button data-a="otra">✏️ Cambiar lo que comí</button><button data-a="foto">📷 Foto</button></div>`
       : salto ? `<p class="nota" style="margin:0">Marcaste que ${NO_COMI[m][1].toLowerCase()}. Queda registrado así en el resumen.</p>
@@ -1103,6 +1297,10 @@ function resumenDia(k){
     const sin = comidas.filter(m=>!cargadas.includes(m) && !salteadas.includes(m)).map(m=>MOMENTOS[m].n.toLowerCase());
     falta.push(`📝 Sin cargar: ${sin.join(", ")}. Sin eso no puedo calcular bien calorías y proteína.`);
   }
+  comidas.forEach(m=>{ const e = estadoCompensacion(d, m); if(!e) return;
+    if(e.completo) bien.push(`✅ Completaste ${MOMENTOS[e.col].frase} lo que le faltó ${AL_MOMENTO[m]}.`);
+    else falta.push(`🎯 ${AL_MOMENTO[m].charAt(0).toUpperCase()+AL_MOMENTO[m].slice(1)} le faltó ${textoFalta(e.vacia ? e.p : e.quedan)} y no se completó ${MOMENTOS[e.col].frase}.`);
+  });
   if(salteadas.length){
     falta.push(`⏭ Salteaste: ${salteadas.map(m=>MOMENTOS[m].n.toLowerCase()).join(", ")}.`);
     recos.push([salteadas.includes("desayuno") ? 0 : 2, salteadas.includes("desayuno")
@@ -1304,6 +1502,37 @@ function comidaQueToca(d){
   for(let i = ms.indexOf(porHora); i < ms.length; i++) if(!(d.comidas[ms[i]]||[]).length && !saltada(d, ms[i])) return ms[i];
   return null;
 }
+// Resumen corto del día: qué quedó por compensar y qué te falta en lo que queda
+function comoVoy(d, k, t, ideal, aguaMeta, pasado){
+  const ls = [], ms = momentosDelDia();
+  ms.forEach(m=>{ const e = estadoCompensacion(d, m); if(!e) return;
+    const fr = MOMENTOS[e.col].frase, al = AL_MOMENTO[m];
+    if(e.completo) ls.push(["ok", `✅ Completaste ${fr} lo que le faltó ${al}.`]);
+    else if(e.vacia && e.paso) return;
+    else if(e.vacia) ls.push(["pend", `🎯 ${al.charAt(0).toUpperCase()+al.slice(1)} le faltó ${textoFalta(e.p)}: ${pasado ? "no se completó" : "completalo "+fr}.`]);
+    else ls.push(["pend", `🟡 ${fr.charAt(0).toUpperCase()+fr.slice(1)} sumaste algo, pero ${al} todavía le falta ${textoFalta(e.quedan)}.`]);
+  });
+  const quedan = ms.filter(m=>!((d.comidas||{})[m]||[]).length && !saltada(d, m));
+  const faltaFruta = Math.max(0, 2 - t.fruta), faltaVerd = Math.max(0, 3 - t.verd), faltaAgua = Math.max(0, aguaMeta - (d.agua||0));
+  const cargoAlgo = ms.some(m=>((d.comidas||{})[m]||[]).length);
+  if(!cargoAlgo && !ls.length) return [];
+  if(quedan.length && !pasado){
+    const prox = quedan.map(m=>MOMENTOS[m].n.toLowerCase()).join(" y ");
+    const prot = Math.min(Math.max(0, ideal.proteina - t.prot), quedan.reduce((x,m)=>x+objetivoDe(m).prot, 0));
+    const x = [];
+    if(faltaVerd >= 1) x.push(`${fmtQ(faltaVerd)} de verdura`);
+    if(faltaFruta >= 1) x.push(`${fmtQ(faltaFruta)} fruta${faltaFruta>1?"s":""}`);
+    if(prot >= 10) x.push(`~${redondear(prot,5)} g de proteína`);
+    if(x.length) ls.push(["info", `👉 Para lo que queda del día (${prox}): ${x.join(", ")}.`]);
+  } else if(!quedan.length){
+    const x = [];
+    if(faltaFruta >= 1) x.push(`${fmtQ(faltaFruta)} fruta${faltaFruta>1?"s":""}`);
+    if(faltaVerd >= 1) x.push(`${fmtQ(faltaVerd)} de verdura`);
+    if(faltaAgua > 0.2) x.push(`${fmtL(faltaAgua)} de agua`);
+    ls.push(x.length ? ["pend", `📝 Día cargado. Quedó faltando: ${x.join(", ")}.`] : ["ok", "🎉 Día completo: frutas, verduras y agua cumplidas."]);
+  }
+  return ls.slice(0, 3);
+}
 function tarjetaColacion(m, d, k){
   const items = d.comidas[m] || [], div = document.createElement("div"), plan = d.plan && d.plan[m];
   if(!items.length && plan){
@@ -1313,15 +1542,25 @@ function tarjetaColacion(m, d, k){
       <button class="link" data-a="cargar" style="font-size:12px;padding:2px 0">Comí otra cosa</button>`;
     div.querySelector('[data-a="comiPlan"]').onclick = ()=>{ d.comidas[m] = JSON.parse(JSON.stringify(plan.items)); guardarRegistro(k); pintarHoy(); };
   } else if(!items.length){
-    div.className = "colacion-linea";
-    div.innerHTML = `<button data-a="cargar">＋ ¿Comiste algo ${MOMENTOS[m].frase}?</button>`;
+    const previa = comidaAntesDe(m), comp = previa && estadoCompensacion(d, previa);
+    if(comp && !comp.paso){
+      const ideas = ideasPara(comp.p);
+      div.className = "colacion-linea objetivo";
+      div.innerHTML = `<div class="obj-t">🎯 ${AL_MOMENTO[previa].charAt(0).toUpperCase()+AL_MOMENTO[previa].slice(1)} le faltó <b>${textoFalta(comp.p)}</b>. Completalo ${MOMENTOS[m].frase}:</div>
+        <div class="obj-ideas">${ideas.map(([id,q])=>`<button data-rapido="${id}" data-q="${q}">＋ ${q>1?q+" ":""}${esc(alimento(id).n.split(" (")[0])}${q>1?"s":""}</button>`).join("")}
+        <button data-a="cargar" class="otra">Otra cosa…</button></div>`;
+      div.querySelectorAll("[data-rapido]").forEach(b=>b.onclick = ()=>{ d.comidas[m] = [[b.dataset.rapido, +b.dataset.q]]; guardarRegistro(k); pintarHoy(); });
+    } else {
+      div.className = "colacion-linea";
+      div.innerHTML = `<button data-a="cargar">＋ ¿Comiste algo ${MOMENTOS[m].frase}?</button>`;
+    }
   } else {
     const t = totales(items), c = consejos(items, m);
     const nombres = items.map(([id])=>{ const a = alimento(id); return a ? a.n.split(" (")[0].toLowerCase() : ""; }).filter(Boolean).join(", ");
     div.className = "colacion-linea cargada";
     div.innerHTML = `<div class="col-fila"><span>${MOMENTOS[m].ic} <b>${MOMENTOS[m].n}:</b> ${esc(nombres)} <span class="nota">≈ ${fmtN(t.kcal)} kcal</span></span>
         <button data-a="cargar" aria-label="Cambiar">✏️</button><button data-a="borrar" aria-label="Borrar">✕</button></div>
-      ${c.ok ? "" : `<div class="col-tip">${c.txt}</div>`}`;
+      ${c.ok && !c.comp ? "" : `<div class="col-tip ${c.ok?"ok":""}">${c.txt}</div>`}`;
   }
   div.querySelectorAll('[data-a="cargar"]').forEach(b=>b.onclick = ()=>abrirArmar(m, null, {comi:true}));
   const br = div.querySelector('[data-a="borrar"]');
