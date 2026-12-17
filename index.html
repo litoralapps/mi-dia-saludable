@@ -240,6 +240,10 @@
   .obj-ideas button{border:1.5px solid var(--verde-medio);background:#fff;color:var(--verde-osc);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700}
   .obj-ideas button.otra{border-style:dashed;color:var(--gris);border-color:var(--borde)}
   .col-tip.ok{color:var(--verde-osc);font-weight:600}
+  .por-que{margin-top:8px;font-size:13px}
+  .por-que summary{cursor:pointer;color:var(--verde-osc);font-weight:700;list-style:none}
+  .por-que summary::-webkit-details-marker{display:none}
+  .por-que p{margin:6px 0 0;line-height:1.45;color:var(--texto);background:#f6f7f3;border-radius:12px;padding:10px 12px}
   /* Barra inferior */
   nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--borde);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:10}
   nav button{flex:1;border:none;background:none;padding:10px 0 12px;font-size:12px;color:var(--gris)}
@@ -855,7 +859,7 @@ function consejos(items, momento){
     const fr = disponibles().filter(a=>a.cat==="fruta").slice(0,2).map(a=>a.n.toLowerCase());
     m.push(`Reforzá con una fruta${fr.length?" ("+fr.join(" o ")+")":""}${momento==="desayuno"?"; si no podés ahora, comela a media mañana":""}.`);
   }
-  if(t.kcal < meta.kcal*0.7){ const op = tengo(["carb"]).slice(0,2).map(a=>a.n.toLowerCase()); m.push(`Te quedó liviano: sumá ${op.length?op.join(" o "):"pan, arroz o papa"}.`); }
+  if(t.kcal < meta.kcal*0.7){ const op = tengo(["carb"]).slice(0,2).map(a=>porcionTexto(a, a.id==="galletitas" ? 1.5 : 1).toLowerCase()); m.push(`Te quedó liviano: sumá ${op.length?op.join(" o "):"un pan, 1 taza de arroz o 1 papa"}.`); }
   if(t.kcal > meta.kcal*1.3){
     const mayor = items.map(([id,c])=>({a:alimento(id),k:(alimento(id)||{kcal:0}).kcal*c})).sort((x,y)=>y.k-x.k)[0];
     m.push(`Está abundante para esta comida${mayor&&mayor.a?`: achicá la porción de ${mayor.a.n.toLowerCase()}`:""}.`);
@@ -866,12 +870,38 @@ function consejos(items, momento){
 const AL_MOMENTO = {desayuno:"al desayuno", almuerzo:"al almuerzo", merienda:"a la merienda", cena:"a la cena"};
 const comidaAntesDe = col => ({mediamanana:"desayuno", mediatarde:"almuerzo"})[col];
 // Qué le faltó a una comida ya cargada (solo lo que una colación puede cubrir)
+// Porciones de hidratos (pan, arroz, papa, galletitas...; la fruta cuenta media)
+function hidratosDe(items){
+  return (items||[]).reduce((x,[id,q])=>{ const a = alimento(id); if(!a) return x;
+    return x + (a.cat==="carb" || (a.g||[]).includes("carb") ? q : a.cat==="fruta" ? q*0.5 : 0); }, 0);
+}
+// "3 galletitas de agua", "Pan integral: 2 rebanadas"
+function porcionTexto(a, q){
+  const mt = String(a.p).match(/^(\d+(?:[.,]\d+)?)\s+(.*)$/);
+  if(!mt) return `${a.n} (${q!==1 ? fmtQ(q)+" × " : ""}${a.p})`;
+  const n = parseFloat(mt[1].replace(",", "."))*q, u = mt[2], nombre = a.n.split(" (")[0];
+  if(/^unidad/.test(u)) return n === 1 ? `1 ${nombre.toLowerCase()}` : `${fmtQ(n)} ${nombre.toLowerCase().replace(/^(\S+?)(s?)(\b)/, (x,w,s2)=>w+(s2||"s"))}`;
+  return `${nombre}: ${fmtQ(n)} ${n>1 && !/s$/.test(u.split(" ")[0]) ? u.replace(/^(\S+)/, "$1s") : u}`;
+}
+const POR_QUE = {
+  carb: "Los hidratos (pan, arroz, papa, fideos, galletitas, fruta) son el combustible principal de los músculos y del cerebro. Te dan energía para rendir y concentrarte, y si entrenás ayudan a recuperar. Cuando faltan suelen aparecer cansancio, hambre a deshora y ganas de algo dulce.",
+  prot: "La proteína repara y construye músculo y te deja satisfecho por más tiempo. Se aprovecha mejor repartida en varias comidas que toda junta en una.",
+  fruta: "La fruta aporta vitaminas, fibra y agua: ayuda a la digestión, a las defensas y a llegar con menos hambre a la próxima comida.",
+  kcal: "Si una comida queda muy liviana, más tarde aparece el hambre fuerte y es más fácil picotear de más."
+};
+function porQue(p){
+  const xs = Object.keys(p).filter(x=>POR_QUE[x] && !(x==="kcal" && p.prot));
+  let txt = xs.map(x=>POR_QUE[x]).join(" ");
+  if(p.carb && hoyEntrena() && perfil.horario !== "manana") txt += ` Hoy entrenás${perfil.horario==="noche" ? " a la noche" : ""}: sumarlos a la tarde te da energía justo para el entrenamiento.`;
+  return txt ? `<details class="por-que"><summary>ℹ️ ¿Por qué es importante?</summary><p>${txt}</p></details>` : "";
+}
 function pendienteDe(d, m){
   const items = ((d||{}).comidas||{})[m] || []; if(!items.length) return null;
   const t = totales(items), meta = objetivoDe(m), p = {};
   if(t.prot < meta.prot*0.7) p.prot = Math.min(20, Math.max(5, redondear(meta.prot*0.85 - t.prot, 5)));
   if((m==="desayuno" || m==="merienda") && t.fruta < 1) p.fruta = 1;
-  if(t.kcal < meta.kcal*0.7) p.kcal = Math.min(250, Math.max(80, redondear(meta.kcal*0.85 - t.kcal, 10)));
+  if((m==="almuerzo" || m==="cena") && hidratosDe(items) < 0.5) p.carb = 1;
+  if(!p.carb && t.kcal < meta.kcal*0.7) p.kcal = Math.min(250, Math.max(80, redondear(meta.kcal*0.85 - t.kcal, 10)));
   return Object.keys(p).length ? p : null;
 }
 // ¿La colación siguiente completó lo que faltaba? (colItems: lo que se está armando, si no se pasa usa lo guardado)
@@ -885,6 +915,7 @@ function estadoCompensacion(d, m, colItems){
   const t = totales(items), q = {};
   if(p.prot && t.prot < p.prot - 2) q.prot = Math.max(5, redondear(p.prot - t.prot, 5));
   if(p.fruta && t.fruta < 1) q.fruta = 1;
+  if(p.carb && hidratosDe(items) < 0.5) q.carb = 1;
   if(p.kcal && !p.prot && t.kcal < p.kcal*0.6) q.kcal = redondear(p.kcal - t.kcal, 10);
   return {m, col, p, quedan:q, vacia:false, completo:!Object.keys(q).length};
 }
@@ -892,6 +923,7 @@ function textoFalta(p){
   const x = [];
   if(p.prot) x.push(`~${p.prot} g de proteína`);
   if(p.fruta) x.push("una fruta");
+  if(p.carb) x.push("una porción de hidratos");
   if(p.kcal && !p.prot) x.push(`algo más de energía (~${p.kcal} kcal)`);
   return x.join(" y ");
 }
@@ -903,8 +935,11 @@ function ideasPara(p){
   let xs = [];
   if(p.prot) xs = xs.concat(elegir(["yogur","huevo","queso","atun","mani","leche","jamon"], 2).map(a=>[a.id, a.id==="huevo" && p.prot>=10 ? 2 : 1]));
   if(p.fruta) xs = xs.concat(elegir(["banana","manzana","mandarina","naranja","pera"], 2).map(a=>[a.id, 1]));
+  if(p.carb){ const mas = hoyEntrena();
+    const cant = {galletitas: mas ? 2 : 1.5, pan_int:1, pan:1, banana:1, avena:1, tostadas:1};
+    xs = xs.concat(elegir(["galletitas","pan_int","banana","pan","avena"], 2).map(a=>[a.id, cant[a.id]||1])); }
   if(p.kcal && !p.prot) xs = xs.concat(elegir(["mani","pan_int","banana","yogur"], 2).map(a=>[a.id, 1]));
-  const vistos = new Set(); return xs.filter(([id])=>!vistos.has(id) && vistos.add(id)).slice(0, 3);
+  const vistos = new Set(); return xs.filter(([id])=>!vistos.has(id) && vistos.add(id)).slice(0, 4);
 }
 function consejosColacion(items, momento){
   const previa = comidaAntesDe(momento), comp = previa && estadoCompensacion(diaDeHoy().d, previa, items);
@@ -1204,7 +1239,7 @@ function pintarHoy(){
           const fr = MOMENTOS[e.col].frase;
           return e.completo ? `<div class="fb ok">✅ Lo que faltó lo completaste ${fr}.</div>`
             : e.vacia && e.paso ? ""
-            : e.vacia ? `<div class="fb plan">🕒 ¿No llegaste? Completalo ${fr}: ${textoFalta(e.p)}.</div>`
+            : e.vacia ? `<div class="fb plan">🕒 ¿No llegaste? Completalo ${fr}: ${textoFalta(e.p)}${(()=>{ const i = ideasPara(e.p); return i.length ? ` (por ej. ${i.slice(0,2).map(([id,q])=>porcionTexto(alimento(id),q).toLowerCase()).join(" o ")})` : ""; })()}.</div>${porQue(e.p)}`
             : `<div class="fb plan">🕒 ${fr.charAt(0).toUpperCase()+fr.slice(1)} sumaste algo; todavía falta ${textoFalta(e.quedan)}.</div>`; })()}
         <div class="nota" style="margin-top:6px">≈ ${fmtN(tt.kcal)} kcal · ${fmtN(tt.prot)} g proteína (ideal ≈ ${fmtN(meta.kcal)} · ${meta.prot} g)</div>
         <div class="pastillas"><button data-a="otra">✏️ Cambiar lo que comí</button><button data-a="foto">📷 Foto</button></div>`
@@ -1547,8 +1582,8 @@ function tarjetaColacion(m, d, k){
       const ideas = ideasPara(comp.p);
       div.className = "colacion-linea objetivo";
       div.innerHTML = `<div class="obj-t">🎯 ${AL_MOMENTO[previa].charAt(0).toUpperCase()+AL_MOMENTO[previa].slice(1)} le faltó <b>${textoFalta(comp.p)}</b>. Completalo ${MOMENTOS[m].frase}:</div>
-        <div class="obj-ideas">${ideas.map(([id,q])=>`<button data-rapido="${id}" data-q="${q}">＋ ${q>1?q+" ":""}${esc(alimento(id).n.split(" (")[0])}${q>1?"s":""}</button>`).join("")}
-        <button data-a="cargar" class="otra">Otra cosa…</button></div>`;
+        <div class="obj-ideas">${ideas.map(([id,q])=>`<button data-rapido="${id}" data-q="${q}">＋ ${esc(porcionTexto(alimento(id), q))}</button>`).join("")}
+        <button data-a="cargar" class="otra">Otra cosa…</button></div>${porQue(comp.p)}`;
       div.querySelectorAll("[data-rapido]").forEach(b=>b.onclick = ()=>{ d.comidas[m] = [[b.dataset.rapido, +b.dataset.q]]; guardarRegistro(k); pintarHoy(); });
     } else {
       div.className = "colacion-linea";
