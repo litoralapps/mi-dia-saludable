@@ -266,6 +266,12 @@
   .tile.compra::after{content:"🛒";background:#fff}
   .tile.mio .nm{font-style:italic}
   @media (min-width:480px){.grilla-al{grid-template-columns:repeat(4,1fr)}}
+  .elegir-foto{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+  .elegir-foto button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 10px;border:none;border-radius:18px;background:#fff;box-shadow:var(--sombra);font:inherit;color:var(--texto)}
+  .elegir-foto button:active{transform:scale(.97)}
+  .elegir-foto .em{font-size:34px;line-height:1.1}
+  .elegir-foto b{font-size:15px}
+  .elegir-foto small{font-size:12px;color:var(--gris)}
   /* Barra inferior */
   nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--borde);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:10}
   nav button{flex:1;border:none;background:none;padding:10px 0 12px;font-size:12px;color:var(--gris)}
@@ -590,6 +596,7 @@
 
 <div class="fondo" id="fondo"><div class="hoja" id="hoja"></div></div>
 <input type="file" id="inputFoto" accept="image/*" capture="environment" class="oculto">
+<input type="file" id="inputGaleria" accept="image/*" class="oculto">
 
 <script>
 /* =================================================================
@@ -1822,7 +1829,20 @@ function pintarArmar(){
 
 /* ---------- Foto del plato ---------- */
 let fotoMomento = null;
-function pedirFoto(m){ fotoMomento = m; const inp = $("inputFoto"); inp.value = ""; inp.click(); }
+function pedirFoto(m){
+  fotoMomento = m;
+  $("hoja").innerHTML = `<div class="hoja-t"><div><h3>📷 Foto ${["cena","merienda"].includes(m) ? "de la" : "del"} ${MOMENTOS[m].n.toLowerCase()}</h3><div class="nota" style="margin-top:2px">Te digo qué tiene el plato y cómo te queda</div></div><button class="cerrar" id="cerrarHoja" aria-label="Cerrar">✕</button></div>
+    <div class="elegir-foto">
+      <button id="fotoCamara"><span class="em">📷</span><b>Sacar foto</b><small>Con la cámara, ahora</small></button>
+      <button id="fotoGaleria"><span class="em">🖼️</span><b>Subir foto</b><small>De la galería o archivos</small></button>
+    </div>
+    <p class="nota" style="text-align:center;margin-top:12px">Tip: sacala desde arriba y con buena luz, que se vea todo el plato.</p>`;
+  $("cerrarHoja").onclick = cerrarHoja; abrirHoja();
+  const abrir = id => { const inp = $(id); inp.value = ""; inp.click(); };
+  $("fotoCamara").onclick = ()=>abrir("inputFoto");
+  $("fotoGaleria").onclick = ()=>abrir("inputGaleria");
+}
+$("inputGaleria").onchange = e=>$("inputFoto").onchange(e);
 $("inputFoto").onchange = async e=>{
   const archivo = e.target.files && e.target.files[0]; if(!archivo) return;
   const m = fotoMomento, meta = objetivoDe(m);
